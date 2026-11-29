@@ -22,7 +22,7 @@ import { Vehicle } from "@/lib/types";
 import { formatNGN } from "@/lib/pricing";
 import { getVehicleInquiryUrl, getWhatsAppUrl } from "@/lib/site-config";
 import { getHeroPlate, useAtmosphere } from "@/lib/use-atmosphere";
-import { CinematicAtmosphere } from "@/components/CinematicAtmosphere";
+import { CinematicAtmosphere, PlateLighting } from "@/components/CinematicAtmosphere";
 import { LagosInspectionModal } from "@/components/LagosInspectionModal";
 import { ModfemLogoMark } from "@/components/ui/ModfemLogoMark";
 
@@ -260,7 +260,6 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
   const scrollScale = useTransform(scrollY, [0, 600], [1, 1.16]);
   const scrollYOffset = useTransform(scrollY, [0, 600], [0, 28]);
   const scrollStreakOpacity = useTransform(scrollY, [0, 600], [0, 1]);
-  const scrollFlareOpacity = useTransform(scrollY, [0, 600], [0.12, 0.4]);
 
   const [arrivalKey, setArrivalKey] = useState(0);
   const [inspectionOpen, setInspectionOpen] = useState(false);
@@ -276,6 +275,13 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
   const arrivalState = ignitionComplete
     ? { scale: 1, x: "0%", y: "0%", rotate: 0.4 }
     : { scale: 1.12, x: "-1.2%", y: "-0.8%", rotate: 0 };
+
+  // Shared by the photo plates and <PlateLighting> so both always move as one.
+  const arrivalMotion = {
+    initial: { scale: 1.12, x: "-1.2%", y: "-0.8%", rotate: 0 },
+    animate: reducedMotion ? { scale: 1, x: "0%", y: "0%", rotate: 0 } : arrivalState,
+    transition: { duration: 1.6, ease: [0.16, 1, 0.3, 1] as const },
+  };
 
   // Three pixel-registered master plates crossfade under the preset —
   // getHeroPlate is the single source of truth shared with CinematicAtmosphere.
@@ -402,9 +408,7 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
             <motion.div
               key={arrivalKey}
               className="relative h-full w-full"
-              initial={{ scale: 1.12, x: "-1.2%", y: "-0.8%", rotate: 0 }}
-              animate={reducedMotion ? { scale: 1, x: "0%", y: "0%", rotate: 0 } : arrivalState}
-              transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
+              {...arrivalMotion}
             >
               <Image
                 src="/images/hero/gla-day.webp"
@@ -445,13 +449,21 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
 
           <CinematicAtmosphere preset={atmosphere.preset} />
 
-          {/* Headlight flare, boosts on scroll — only when the lamps are actually lit */}
-          {activePlate !== "day" && (
-            <motion.div
-              className="pointer-events-none absolute left-[36%] top-[58%] h-20 w-48 -translate-x-1/2 rounded-full bg-amber-100 blur-2xl"
-              style={{ opacity: reducedMotion ? 0.2 : scrollFlareOpacity }}
-            />
-          )}
+          {/* Photo-anchored lighting (headlight optics, DRLs, village lights).
+              Mirrors the photo's two motion wrappers with identical props so
+              it tracks the arrival + scroll zoom exactly, and sits above the
+              scrim so the light reads at full strength. mix-blend-screen is
+              on this outermost wrapper because the motion transforms create
+              stacking contexts — a blend mode set any deeper would only blend
+              within that isolated group, never with the photo. */}
+          <motion.div
+            className="pointer-events-none absolute inset-0 mix-blend-screen"
+            style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
+          >
+            <motion.div key={arrivalKey} className="relative h-full w-full" {...arrivalMotion}>
+              <PlateLighting preset={atmosphere.preset} />
+            </motion.div>
+          </motion.div>
 
           {/* One-shot arrival speed streak flash */}
           <motion.div
