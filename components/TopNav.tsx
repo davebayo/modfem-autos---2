@@ -40,8 +40,11 @@ export function TopNav({
         ? "bg-amber-400"
         : "bg-zinc-500";
 
+  // Solid carbon band behind the floating pill: the header's padding and
+  // gutters were transparent, so content scrolling under the sticky header
+  // (hero CTAs, filter chips) peeked through above and around the pill.
   return (
-    <header className={`sticky top-0 z-30 px-3 pt-3 sm:px-4 ${className}`}>
+    <header className={`sticky top-0 z-30 bg-[#0A0B0E] px-3 pb-2 pt-3 sm:px-4 ${className}`}>
       <div className={`mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full px-4 sm:px-6 ${GLASS_NAV}`}>
         <div className="flex min-w-0 items-center gap-3">
           <Link
