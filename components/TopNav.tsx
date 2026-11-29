@@ -12,6 +12,9 @@ import { ModfemLogoMark } from "@/components/ui/ModfemLogoMark";
 interface TopNavProps {
   announcement?: string;
   onOpenMenu?: () => void;
+  /** Extra classes on the sticky <header> (e.g. `lg:hidden` on the home
+   * page, where the desktop hero carries its own nav). */
+  className?: string;
 }
 
 const NAV_LINKS = [
@@ -24,6 +27,7 @@ const NAV_LINKS = [
 export function TopNav({
   announcement = "Based in Vaughan, Ontario — Direct Vehicle Sourcing & Shipping to Lagos",
   onOpenMenu,
+  className = "",
 }: TopNavProps) {
   const pathname = usePathname();
   const fx = useExchangeRate();
@@ -37,7 +41,7 @@ export function TopNav({
         : "bg-zinc-500";
 
   return (
-    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
+    <header className={`sticky top-0 z-30 px-3 pt-3 sm:px-4 ${className}`}>
       <div className={`mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full px-4 sm:px-6 ${GLASS_NAV}`}>
         <div className="flex min-w-0 items-center gap-3">
           <Link

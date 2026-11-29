@@ -8,6 +8,7 @@ import { DistressHero } from "@/components/DistressHero";
 import { BottomFooter } from "@/components/BottomFooter";
 import { LandedCostDrawer } from "@/components/LandedCostDrawer";
 import { NavigationDrawer } from "@/components/NavigationDrawer";
+import { TopNav } from "@/components/TopNav";
 import { ProcessGate } from "@/components/ProcessGate";
 import { EditorialDealerSignoff } from "@/components/EditorialDealerSignoff";
 
@@ -38,6 +39,11 @@ export default function Home() {
         onComplete={() => setIgnitionComplete(true)}
         replayKey={replayKey}
       />
+
+      {/* Phones/tablets get the same sticky nav as every other route (logo
+          home link + hamburger drawer); the desktop hero keeps its own
+          floating HeroNav, which is hidden below lg. */}
+      <TopNav className="lg:hidden" onOpenMenu={() => setMenuOpen(true)} />
 
       <div className="relative">
         <GridOverlay />

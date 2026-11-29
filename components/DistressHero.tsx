@@ -284,7 +284,8 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
   return (
     <section
       ref={heroRef}
-      className="relative min-h-screen w-full overflow-hidden bg-zinc-950"
+      id="home-hero"
+      className="relative min-h-[100svh] w-full overflow-hidden bg-zinc-950"
     >
       {/* Scenic stage background */}
       <motion.div
@@ -358,19 +359,19 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
       <SpeedStreaks style={reducedMotion ? { opacity: 0 } : { opacity: scrollStreakOpacity }} />
 
       {/* Foreground content */}
-      <div className="relative z-20 flex min-h-screen w-full flex-col lg:flex-row">
+      <div className="relative z-20 flex min-h-[100svh] w-full flex-col lg:flex-row">
         {/* LEFT: Frosted glass architectural pillar — leaves the car and
             highway on the right 70% completely unobstructed */}
-        <div className="flex w-full flex-col justify-between border-r border-white/[0.14] bg-black/45 p-8 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl lg:min-h-screen lg:w-[30%] lg:p-12">
+        <div className="flex w-full flex-col justify-between border-r border-white/[0.14] bg-black/45 p-6 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl sm:p-8 lg:min-h-screen lg:w-[30%] lg:p-12">
           <Link
             href="/"
             aria-label="Modfem Autos — Home"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#101216] transition-colors duration-200 hover:border-white/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0E]"
+            className="hidden h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#101216] transition-colors lg:flex duration-200 hover:border-white/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0E]"
           >
             <ModfemLogoMark className="h-auto w-7 text-white" />
           </Link>
 
-          <div className="mt-10 flex flex-col gap-5 lg:mt-0">
+          <div className="flex flex-col gap-5">
             <div className="inline-flex w-fit max-w-full flex-nowrap items-center gap-2 rounded-full border border-white/12 bg-[#101216] p-1 pr-3 shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F43F5E]/35 bg-[#F43F5E]/15 px-2.5 py-1">
                 <TachometerDial />
@@ -399,14 +400,30 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
               Panoramic Sunroof &amp; Full Leather.
             </p>
 
-            <button
-              type="button"
-              onClick={() => setInspectionOpen(true)}
-              className="flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-white px-5 text-[10px] font-medium uppercase tracking-widest text-zinc-950 transition-colors hover:bg-zinc-200"
-            >
-              Inspect Real Lagos Photos &amp; Specs
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </button>
+            <div className="flex w-full flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => setInspectionOpen(true)}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-[10px] font-medium uppercase tracking-widest text-zinc-950 transition-colors hover:bg-zinc-200 sm:w-fit"
+              >
+                Inspect Real Lagos Photos &amp; Specs
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              </button>
+              <div className="grid w-full grid-cols-1 gap-2.5 sm:w-fit sm:grid-cols-2 lg:w-full xl:w-fit">
+                <Link
+                  href="/inventory"
+                  className="flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full border border-white/20 bg-[#101216] px-5 text-[10px] font-medium uppercase tracking-widest text-white transition-colors hover:border-white/40"
+                >
+                  Explore Inventory
+                </Link>
+                <Link
+                  href="/request"
+                  className="flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full border border-white/20 bg-[#101216] px-5 text-[10px] font-medium uppercase tracking-widest text-white transition-colors hover:border-white/40"
+                >
+                  Request a Car
+                </Link>
+              </div>
+            </div>
           </div>
 
           <div className="mt-10 border-t border-white/10 pt-6 lg:mt-0">
@@ -439,9 +456,11 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
         </div>
 
         {/* RIGHT: Scenic stage overlays */}
-        <div className="relative flex min-h-[75vh] w-full flex-col justify-between p-6 lg:min-h-screen lg:w-[70%] lg:p-10">
-          {/* Top floating nav */}
-          <div className="flex items-center justify-between">
+        <div className="relative flex min-h-[70svh] w-full flex-col justify-end p-4 sm:p-6 lg:min-h-screen lg:w-[70%] lg:justify-between lg:p-10">
+          {/* Top floating nav — desktop only; below lg the shared sticky
+              TopNav (rendered by app/page.tsx) takes over, and the global
+              FloatingWhatsAppBar is the one WhatsApp shortcut. */}
+          <div className="hidden items-center justify-between lg:flex">
             <HeroNav />
             <a
               href={getWhatsAppUrl(
@@ -479,7 +498,7 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
           </div>
 
           {/* Bottom bar */}
-          <div className="mt-10 flex flex-col gap-4 pr-2 lg:mt-0 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-4 lg:pr-2">
             <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/12 bg-[#1C1E22]/82 px-5 py-4 backdrop-blur-xl sm:gap-6 sm:px-7">
               <div>
                 <p className="text-sm font-medium text-white sm:text-base">2.0L / 211 HP</p>
@@ -506,8 +525,11 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Claim this GLA250 on WhatsApp"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-zinc-950 transition-colors hover:bg-emerald-400"
+              className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-zinc-950 transition-colors hover:bg-emerald-400 lg:h-14 lg:min-h-0 lg:w-14 lg:px-0"
             >
+              <span className="text-[11px] font-semibold uppercase tracking-widest lg:hidden">
+                Claim on WhatsApp
+              </span>
               <ArrowUpRight className="h-5 w-5" strokeWidth={1.5} />
             </a>
           </div>
