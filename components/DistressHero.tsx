@@ -287,77 +287,6 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
       id="home-hero"
       className="relative min-h-[100svh] w-full overflow-hidden bg-zinc-950"
     >
-      {/* Scenic stage background */}
-      <motion.div
-        className="absolute inset-0"
-        style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
-      >
-        <motion.div
-          key={arrivalKey}
-          className="relative h-full w-full"
-          initial={{ scale: 1.12, x: "-1.2%", y: "-0.8%", rotate: 0 }}
-          animate={reducedMotion ? { scale: 1, x: "0%", y: "0%", rotate: 0 } : arrivalState}
-          transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Image
-            src="/images/hero/gla-day.webp"
-            alt={`${vehicle.name} — scenic highway stage, daylight`}
-            fill
-            priority
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-center transition-opacity duration-1000 ease-out"
-            style={{ opacity: activePlate === "day" ? 1 : 0 }}
-          />
-          <Image
-            src="/images/hero/gla-dusk.webp"
-            alt={`${vehicle.name} — scenic highway stage, dusk`}
-            fill
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-center transition-opacity duration-1000 ease-out"
-            style={{ opacity: activePlate === "dusk" ? 1 : 0 }}
-          />
-          <Image
-            src="/images/hero/gla-night.webp"
-            alt={`${vehicle.name} — scenic highway stage, night`}
-            fill
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-center transition-opacity duration-1000 ease-out"
-            style={{ opacity: activePlate === "night" ? 1 : 0 }}
-          />
-        </motion.div>
-      </motion.div>
-
-      {/* Text-legibility scrim darkens the base plate only — the cinematic
-          lighting layer below renders on top of it, so each profile's bloom/
-          rim-light/beam-cone reads at full intended contrast instead of
-          being crushed under the scrim. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
-
-      <CinematicAtmosphere preset={atmosphere.preset} />
-
-      {/* Headlight flare, boosts on scroll — only when the lamps are actually lit */}
-      {activePlate !== "day" && (
-        <motion.div
-          className="pointer-events-none absolute left-[36%] top-[58%] h-20 w-48 -translate-x-1/2 rounded-full bg-amber-100 blur-2xl"
-          style={{ opacity: reducedMotion ? 0.2 : scrollFlareOpacity }}
-        />
-      )}
-
-      {/* One-shot arrival speed streak flash */}
-      <motion.div
-        key={`arrival-streak-${arrivalKey}`}
-        initial={{ opacity: ignitionComplete ? 0.8 : 0 }}
-        animate={{ opacity: 0 }}
-        transition={{ duration: 1.1, delay: 0.1 }}
-      >
-        <SpeedStreaks />
-      </motion.div>
-      {/* Scroll-driven speed streaks */}
-      <SpeedStreaks style={reducedMotion ? { opacity: 0 } : { opacity: scrollStreakOpacity }} />
-
       {/* Foreground content */}
       <div className="relative z-20 flex min-h-[100svh] w-full flex-col lg:flex-row">
         {/* LEFT: Frosted glass architectural pillar — leaves the car and
@@ -456,7 +385,89 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
         </div>
 
         {/* RIGHT: Scenic stage overlays */}
-        <div className="relative flex min-h-[70svh] w-full flex-col justify-end p-4 sm:p-6 lg:min-h-screen lg:w-[70%] lg:justify-between lg:p-10">
+        <div className="relative flex w-full flex-col lg:min-h-screen lg:w-[70%] lg:justify-between lg:p-10">
+          {/* Backdrop (photo plates + scrim + lighting + streaks), bounded to
+              a landscape box on phones/tablets so the photo isn't blown up
+              ~3x to cover the whole stacked portrait hero (which showed a
+              blurry headlight close-up instead of the car). On lg it extends
+              left by the pillar's width (30/70 = 42.857% of this column) to
+              sit behind the full section exactly as before; -z-10 keeps it
+              under the frosted pillar inside the z-20 foreground context. */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:inset-y-0 lg:right-0 lg:-left-[42.857143%] lg:aspect-auto">
+          {/* Scenic stage background */}
+          <motion.div
+            className="absolute inset-0"
+            style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
+          >
+            <motion.div
+              key={arrivalKey}
+              className="relative h-full w-full"
+              initial={{ scale: 1.12, x: "-1.2%", y: "-0.8%", rotate: 0 }}
+              animate={reducedMotion ? { scale: 1, x: "0%", y: "0%", rotate: 0 } : arrivalState}
+              transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Image
+                src="/images/hero/gla-day.webp"
+                alt={`${vehicle.name} — scenic highway stage, daylight`}
+                fill
+                priority
+                quality={95}
+                sizes="100vw"
+                className="object-cover object-center transition-opacity duration-1000 ease-out"
+                style={{ opacity: activePlate === "day" ? 1 : 0 }}
+              />
+              <Image
+                src="/images/hero/gla-dusk.webp"
+                alt={`${vehicle.name} — scenic highway stage, dusk`}
+                fill
+                quality={95}
+                sizes="100vw"
+                className="object-cover object-center transition-opacity duration-1000 ease-out"
+                style={{ opacity: activePlate === "dusk" ? 1 : 0 }}
+              />
+              <Image
+                src="/images/hero/gla-night.webp"
+                alt={`${vehicle.name} — scenic highway stage, night`}
+                fill
+                quality={95}
+                sizes="100vw"
+                className="object-cover object-center transition-opacity duration-1000 ease-out"
+                style={{ opacity: activePlate === "night" ? 1 : 0 }}
+              />
+            </motion.div>
+          </motion.div>
+
+          {/* Text-legibility scrim darkens the base plate only — the cinematic
+              lighting layer below renders on top of it, so each profile's bloom/
+              rim-light/beam-cone reads at full intended contrast instead of
+              being crushed under the scrim. */}
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
+
+          <CinematicAtmosphere preset={atmosphere.preset} />
+
+          {/* Headlight flare, boosts on scroll — only when the lamps are actually lit */}
+          {activePlate !== "day" && (
+            <motion.div
+              className="pointer-events-none absolute left-[36%] top-[58%] h-20 w-48 -translate-x-1/2 rounded-full bg-amber-100 blur-2xl"
+              style={{ opacity: reducedMotion ? 0.2 : scrollFlareOpacity }}
+            />
+          )}
+
+          {/* One-shot arrival speed streak flash */}
+          <motion.div
+            key={`arrival-streak-${arrivalKey}`}
+            initial={{ opacity: ignitionComplete ? 0.8 : 0 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: 1.1, delay: 0.1 }}
+          >
+            <SpeedStreaks />
+          </motion.div>
+          {/* Scroll-driven speed streaks */}
+          <SpeedStreaks style={reducedMotion ? { opacity: 0 } : { opacity: scrollStreakOpacity }} />
+
+          </div>
+          {/* Holds the backdrop box's space in the mobile flow. */}
+          <div aria-hidden className="aspect-[4/3] w-full sm:aspect-[16/10] lg:hidden" />
           {/* Top floating nav — desktop only; below lg the shared sticky
               TopNav (rendered by app/page.tsx) takes over, and the global
               FloatingWhatsAppBar is the one WhatsApp shortcut. */}
@@ -498,7 +509,7 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
           </div>
 
           {/* Bottom bar */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-4 lg:pr-2">
+          <div className="relative -mt-5 flex flex-col gap-3 px-4 pb-8 sm:-mt-8 sm:px-6 lg:mt-0 lg:flex-row lg:items-end lg:justify-between lg:gap-4 lg:px-0 lg:pb-0 lg:pr-2">
             <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/12 bg-[#1C1E22]/82 px-5 py-4 backdrop-blur-xl sm:gap-6 sm:px-7">
               <div>
                 <p className="text-sm font-medium text-white sm:text-base">2.0L / 211 HP</p>
