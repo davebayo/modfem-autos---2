@@ -704,7 +704,7 @@ export default function RequestPage() {
           {matchingVehicle && (
             <Link
               href={`/track?id=${matchingVehicle.id}`}
-              className="mt-3 flex min-h-[44px] items-center justify-between rounded-full border border-white/25 px-5 font-mono text-[10px] uppercase tracking-widest text-white transition hover:border-white/60 hover:bg-white/10"
+              className="mt-3 flex min-h-[44px] items-center justify-between gap-3 rounded-2xl border border-white/25 px-5 py-2.5 font-mono text-[10px] uppercase leading-snug tracking-widest text-white transition sm:rounded-full sm:py-0 hover:border-white/60 hover:bg-white/10"
             >
               In Stock Now: {matchingVehicle.name}
               <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />

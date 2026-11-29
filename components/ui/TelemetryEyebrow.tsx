@@ -60,16 +60,24 @@ export function TelemetryEyebrow({ category, spec, variant = "dark" }: Telemetry
     );
   }
 
+  // Below sm this is a deliberate two-row chip (badge over spec, divider
+  // hidden, rounded-2xl) rather than a single capsule that flex-wraps: a
+  // wrapped rounded-full capsule pushed the second line's text into its
+  // curved border and left the divider dangling at the end of line one
+  // (e.g. "FLEET LEDGER · MONRONEY SPEC-SHEET TELEMETRY" at 375px). From sm
+  // up it's the original single-row capsule.
   return (
-    <span className="flex w-fit max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-full border border-white/12 bg-[#101216] p-1 pr-3.5">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[#0A0B0E] px-2.5 py-0.5">
+    <span className="flex w-fit max-w-full flex-col items-start gap-1.5 rounded-2xl border border-white/12 bg-[#101216] p-1 pb-2 sm:flex-row sm:items-center sm:gap-2.5 sm:rounded-full sm:pb-1 sm:pr-3.5">
+      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[#0A0B0E] px-2.5 py-0.5">
         <ShiftGateIcon />
         <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase leading-none tracking-[0.16em] text-emerald-500">
           {category}
         </span>
       </span>
-      <TelemetrySlash />
-      <span className="whitespace-nowrap font-mono text-[10px] uppercase leading-none tracking-[0.16em] text-white/75">
+      <span className="hidden sm:flex">
+        <TelemetrySlash />
+      </span>
+      <span className="max-w-full break-words px-2.5 font-mono text-[10px] uppercase leading-snug tracking-[0.12em] text-white/75 sm:whitespace-nowrap sm:px-0 sm:leading-none sm:tracking-[0.16em]">
         {spec}
       </span>
     </span>

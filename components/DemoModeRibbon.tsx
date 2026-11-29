@@ -26,7 +26,7 @@ export function DemoModeRibbon() {
   return (
     <div className="relative z-40 flex justify-center px-3 pt-3">
       <div className="flex w-fit max-w-[94vw] flex-col items-center">
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-amber-400/25 bg-amber-400/[0.08] px-4 py-2 text-center font-mono text-[9px] uppercase tracking-widest text-amber-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-amber-400/25 bg-amber-400/[0.08] px-4 py-2.5 sm:rounded-full sm:py-2 text-center font-mono text-[9px] uppercase tracking-widest text-amber-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
           <span>
             Operator Preview Mode — Items Marked [Verify] Use Sample Estimates
             Pending Modfem&apos;s Final Sign-Off
