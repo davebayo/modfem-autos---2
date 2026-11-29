@@ -1,9 +1,10 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState, type TouchEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  AnimatePresence,
   motion,
   animate as animateMotionValue,
   useMotionValue,
@@ -19,17 +20,25 @@ import {
   Wallet,
 } from "lucide-react";
 import { Vehicle } from "@/lib/types";
-import { formatNGN } from "@/lib/pricing";
-import { getVehicleInquiryUrl, getWhatsAppUrl } from "@/lib/site-config";
+import { getWhatsAppUrl } from "@/lib/site-config";
+import { useExchangeRate } from "@/lib/fx";
+import { buildHeroQueue, getHeroSlideCopy } from "@/lib/hero-queue";
+import { useHeroCycle } from "@/lib/use-hero-cycle";
+import { HeroFlyerStage, HeroPhotoStage, HeroQueuePills } from "@/components/HeroStage";
 import { getHeroPlate, useAtmosphere } from "@/lib/use-atmosphere";
 import { CinematicAtmosphere, PlateLighting } from "@/components/CinematicAtmosphere";
 import { LagosInspectionModal } from "@/components/LagosInspectionModal";
 import { ModfemLogoMark } from "@/components/ui/ModfemLogoMark";
 
 interface DistressHeroProps {
-  vehicle: Vehicle;
-  onOpenLandedCostDrawer: () => void;
+  /** Full inventory; the hero builds a weighted queue from it (flagship GLA
+   * first, ~2.4x dwell). */
+  vehicles: Vehicle[];
+  onOpenLandedCostDrawer: (vehicleId: string) => void;
   ignitionComplete: boolean;
+  /** A page-level overlay (landed-cost drawer, nav drawer) is open — holds
+   * auto-advance. */
+  overlayOpen?: boolean;
 }
 
 function SpeedStreaks({ style }: { style?: MotionStyle }) {
@@ -254,8 +263,13 @@ function RailButton({
   );
 }
 
-export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete }: DistressHeroProps) {
-  const reducedMotion = useReducedMotion();
+export function DistressHero({
+  vehicles,
+  onOpenLandedCostDrawer,
+  ignitionComplete,
+  overlayOpen = false,
+}: DistressHeroProps) {
+  const reducedMotion = useReducedMotion() ?? false;
   const { scrollY } = useScroll();
   const scrollScale = useTransform(scrollY, [0, 600], [1, 1.16]);
   const scrollYOffset = useTransform(scrollY, [0, 600], [0, 28]);
@@ -266,8 +280,50 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
   const atmosphere = useAtmosphere();
   const heroRef = useRef<HTMLElement>(null);
 
-  const landedLabel = vehicle.distressPriceNGN ? formatNGN(vehicle.distressPriceNGN) : "";
-  const claimUrl = getVehicleInquiryUrl(vehicle.name, landedLabel);
+  const fx = useExchangeRate();
+  const slides = buildHeroQueue(vehicles);
+  const cycle = useHeroCycle(slides.length, {
+    reducedMotion,
+    overlayOpen: overlayOpen || inspectionOpen,
+    rootRef: heroRef,
+  });
+  const slide = slides[cycle.index];
+  const vehicle = slide.vehicle;
+  const copy = getHeroSlideCopy(slide, fx.rate);
+  const flagshipIndex = slides.findIndex((s) => s.isFlagship);
+  const flagship = flagshipIndex >= 0 ? slides[flagshipIndex].vehicle : null;
+
+  // Horizontal swipe on the stage steps through the queue (touch only).
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onStageTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    swipeStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onStageTouchEnd = (e: TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const t = e.changedTouches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) cycle.step(dx < 0 ? 1 : -1);
+  };
+  const slideMotion = reducedMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.2 } }
+    : {
+        initial: { opacity: 0, scale: 1.04 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.99 },
+        transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] as const },
+      };
+  const copyMotion = reducedMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } }
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -6 },
+        transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] as const },
+      };
 
   // Arrival drive-in: starts pulled-in/offset (pre-ignition rest pose) and
   // decelerates to the resting frame, settling 0.4deg nose-down like a
@@ -292,12 +348,18 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
       ref={heroRef}
       id="home-hero"
       className="relative min-h-[100svh] w-full overflow-hidden bg-zinc-950"
+      onTouchStart={cycle.onTouchStart}
+      onTouchEnd={cycle.onTouchEnd}
+      onTouchCancel={cycle.onTouchEnd}
     >
       {/* Foreground content */}
       <div className="relative z-20 flex min-h-[100svh] w-full flex-col lg:flex-row">
         {/* LEFT: Frosted glass architectural pillar — leaves the car and
             highway on the right 70% completely unobstructed */}
-        <div className="flex w-full flex-col justify-between border-r border-white/[0.14] bg-black/45 p-6 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl sm:p-8 lg:min-h-screen lg:w-[30%] lg:p-12">
+        <div className="flex w-full flex-col justify-between border-r border-white/[0.14] bg-black/45 p-6 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl sm:p-8 lg:min-h-screen lg:w-[30%] lg:p-12"
+          onPointerEnter={(e) => e.pointerType === "mouse" && cycle.setHovered(true)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && cycle.setHovered(false)}
+        >
           <Link
             href="/"
             aria-label="Modfem Autos — Home"
@@ -307,41 +369,58 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
           </Link>
 
           <div className="flex flex-col gap-5">
-            <div className="inline-flex w-fit max-w-full flex-nowrap items-center gap-2 rounded-full border border-white/12 bg-[#101216] p-1 pr-3 shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
-              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F43F5E]/35 bg-[#F43F5E]/15 px-2.5 py-1">
-                <TachometerDial />
-                <span className="whitespace-nowrap font-mono text-[9.5px] font-semibold uppercase leading-none tracking-[0.12em] text-[#F43F5E]">
-                  Distress Sale
-                </span>
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <ChassisGlyph />
-                <span className="whitespace-nowrap font-mono text-[9.5px] uppercase leading-none tracking-[0.1em] text-white/85">
-                  Lagos Pickup
-                </span>
-                <span className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#10B981]" />
-              </span>
+            {/* popLayout: the outgoing copy is lifted out of flow and fades
+                while the new copy fades in at the same moment, so the
+                headline never lags the (instantly bound) spec card. */}
+            <div className="relative">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div key={vehicle.id} className="flex w-full flex-col gap-5" {...copyMotion}>
+                <div className="inline-flex w-fit max-w-full flex-nowrap items-center gap-2 rounded-full border border-white/12 bg-[#101216] p-1 pr-3 shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 ${
+                      copy.statusTone === "distress"
+                        ? "border-[#F43F5E]/35 bg-[#F43F5E]/15"
+                        : "border-emerald-500/30 bg-[#0A0B0E]"
+                    }`}
+                  >
+                    {copy.statusTone === "distress" && <TachometerDial />}
+                    <span
+                      className={`whitespace-nowrap font-mono text-[9.5px] font-semibold uppercase leading-none tracking-[0.12em] ${
+                        copy.statusTone === "distress" ? "text-[#F43F5E]" : "text-emerald-400"
+                      }`}
+                    >
+                      {copy.statusChip}
+                    </span>
+                  </span>
+                  <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+                    <ChassisGlyph />
+                    <span className="truncate whitespace-nowrap font-mono text-[9.5px] uppercase leading-none tracking-[0.1em] text-white/85">
+                      {copy.locationChip}
+                    </span>
+                    <span className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#10B981]" />
+                  </span>
+                </div>
+
+                <h1 className="break-words text-4xl font-medium leading-[1.05] tracking-tight text-white sm:text-5xl">
+                  {copy.headline[0]}
+                  <br />
+                  {copy.headline[1]}
+                </h1>
+
+                <p className="max-w-sm text-sm font-light leading-relaxed text-zinc-300">{copy.description}</p>
+              </motion.div>
+            </AnimatePresence>
             </div>
-
-            <h1 className="text-4xl font-medium leading-[1.05] tracking-tight text-white sm:text-5xl">
-              GLA250 4MATIC.
-              <br />
-              Lagos Distress.
-            </h1>
-
-            <p className="max-w-sm text-sm font-light leading-relaxed text-zinc-300">
-              2016 Model physically cleared and ready for immediate inspection
-              and pickup in Lagos. 2.0L Turbo (211 HP), 7G-DCT 4MATIC AWD,
-              Panoramic Sunroof &amp; Full Leather.
-            </p>
 
             <div className="flex w-full flex-col gap-2.5">
               <button
                 type="button"
-                onClick={() => setInspectionOpen(true)}
+                onClick={() =>
+                  slide.isFlagship ? setInspectionOpen(true) : onOpenLandedCostDrawer(vehicle.id)
+                }
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-[10px] font-medium uppercase tracking-widest text-zinc-950 transition-colors hover:bg-zinc-200 sm:w-fit"
               >
-                Inspect Real Lagos Photos &amp; Specs
+                {slide.isFlagship ? <>Inspect Real Lagos Photos &amp; Specs</> : <>Inspect Landed Cost Breakdown</>}
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
               </button>
               <div className="grid w-full grid-cols-1 gap-2.5 sm:w-fit sm:grid-cols-2 lg:w-full xl:w-fit">
@@ -374,16 +453,20 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="whitespace-nowrap font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
-                    VREG &amp; VIN Verified
+                  <span className="truncate whitespace-nowrap font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+                    {copy.verifiedTitle}
                   </span>
-                  <span className="shrink-0 font-mono text-[9px] tracking-[0.1em] text-[#10B981]">
-                    [CLEARED]
+                  <span
+                    className={`shrink-0 font-mono text-[9px] tracking-[0.1em] ${
+                      copy.verifiedTag === "[VERIFY]" ? "text-amber-400" : "text-[#10B981]"
+                    }`}
+                  >
+                    {copy.verifiedTag}
                   </span>
                 </div>
                 <div className="mt-1.5 flex items-center justify-between gap-2 whitespace-nowrap border-t border-white/10 pt-1.5 font-mono text-[10px] uppercase tracking-[0.08em]">
-                  <span className="text-white/60">Lagos Pickup</span>
-                  <span className="tnum font-semibold text-white/95">{landedLabel} Flat</span>
+                  <span className="truncate text-white/60">{copy.locationLabel}</span>
+                  <span className="tnum shrink-0 font-semibold text-white/95">{copy.priceLabel}</span>
                 </div>
               </div>
             </div>
@@ -391,7 +474,11 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
         </div>
 
         {/* RIGHT: Scenic stage overlays */}
-        <div className="relative flex w-full flex-col lg:min-h-screen lg:w-[70%] lg:justify-between lg:p-10">
+        <div
+          className="relative flex w-full flex-col lg:min-h-screen lg:w-[70%] lg:justify-between lg:p-10"
+          onTouchStart={onStageTouchStart}
+          onTouchEnd={onStageTouchEnd}
+        >
           {/* Backdrop (photo plates + scrim + lighting + streaks), bounded to
               a landscape box on phones/tablets so the photo isn't blown up
               ~3x to cover the whole stacked portrait hero (which showed a
@@ -400,70 +487,88 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
               sit behind the full section exactly as before; -z-10 keeps it
               under the frosted pillar inside the z-20 foreground context. */}
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:inset-y-0 lg:right-0 lg:-left-[42.857143%] lg:aspect-auto">
-          {/* Scenic stage background */}
-          <motion.div
-            className="absolute inset-0"
-            style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
-          >
-            <motion.div
-              key={arrivalKey}
-              className="relative h-full w-full"
-              {...arrivalMotion}
-            >
-              <Image
-                src="/images/hero/gla-day.webp"
-                alt={`${vehicle.name} — scenic highway stage, daylight`}
-                fill
-                priority
-                quality={95}
-                sizes="100vw"
-                className="object-cover object-center transition-opacity duration-1000 ease-out"
-                style={{ opacity: activePlate === "day" ? 1 : 0 }}
-              />
-              <Image
-                src="/images/hero/gla-dusk.webp"
-                alt={`${vehicle.name} — scenic highway stage, dusk`}
-                fill
-                quality={95}
-                sizes="100vw"
-                className="object-cover object-center transition-opacity duration-1000 ease-out"
-                style={{ opacity: activePlate === "dusk" ? 1 : 0 }}
-              />
-              <Image
-                src="/images/hero/gla-night.webp"
-                alt={`${vehicle.name} — scenic highway stage, night`}
-                fill
-                quality={95}
-                sizes="100vw"
-                className="object-cover object-center transition-opacity duration-1000 ease-out"
-                style={{ opacity: activePlate === "night" ? 1 : 0 }}
-              />
+          {/* Weighted vehicle stage: one crossfading slide per inventory
+              vehicle. The GLA slide keeps its day/dusk/night master plates
+              and the calibrated headlight optics; every other vehicle gets
+              a photo or flyer-card stage with ambient studio rim light only
+              (headlight optics are camera-angle specific). */}
+          <AnimatePresence initial={false}>
+            <motion.div key={vehicle.id} className="absolute inset-0" {...slideMotion}>
+              {slide.mode === "plates" ? (
+                <>
+                  {/* Scenic stage background */}
+                  <motion.div
+                    className="absolute inset-0"
+                    style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
+                  >
+                    <motion.div
+                      key={arrivalKey}
+                      className="relative h-full w-full"
+                      {...arrivalMotion}
+                    >
+                      <Image
+                        src="/images/hero/gla-day.webp"
+                        alt={`${vehicle.name} — scenic highway stage, daylight`}
+                        fill
+                        priority
+                        quality={95}
+                        sizes="100vw"
+                        className="object-cover object-center transition-opacity duration-1000 ease-out"
+                        style={{ opacity: activePlate === "day" ? 1 : 0 }}
+                      />
+                      <Image
+                        src="/images/hero/gla-dusk.webp"
+                        alt={`${vehicle.name} — scenic highway stage, dusk`}
+                        fill
+                        quality={95}
+                        sizes="100vw"
+                        className="object-cover object-center transition-opacity duration-1000 ease-out"
+                        style={{ opacity: activePlate === "dusk" ? 1 : 0 }}
+                      />
+                      <Image
+                        src="/images/hero/gla-night.webp"
+                        alt={`${vehicle.name} — scenic highway stage, night`}
+                        fill
+                        quality={95}
+                        sizes="100vw"
+                        className="object-cover object-center transition-opacity duration-1000 ease-out"
+                        style={{ opacity: activePlate === "night" ? 1 : 0 }}
+                      />
+                    </motion.div>
+                  </motion.div>
+
+                  {/* Text-legibility scrim darkens the base plate only — the cinematic
+                      lighting layer below renders on top of it, so each profile's bloom/
+                      rim-light/beam-cone reads at full intended contrast instead of
+                      being crushed under the scrim. */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
+
+                  <CinematicAtmosphere preset={atmosphere.preset} />
+
+                  {/* Photo-anchored lighting (headlight optics, DRLs, village lights).
+                      Mirrors the photo's two motion wrappers with identical props so
+                      it tracks the arrival + scroll zoom exactly, and sits above the
+                      scrim so the light reads at full strength. mix-blend-screen is
+                      on this outermost wrapper because the motion transforms create
+                      stacking contexts — a blend mode set any deeper would only blend
+                      within that isolated group, never with the photo. */}
+                  <motion.div
+                    className="pointer-events-none absolute inset-0 mix-blend-screen"
+                    style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
+                  >
+                    <motion.div key={arrivalKey} className="relative h-full w-full" {...arrivalMotion}>
+                      <PlateLighting preset={atmosphere.preset} />
+                    </motion.div>
+                  </motion.div>
+
+                </>
+              ) : slide.mode === "photo" ? (
+                <HeroPhotoStage vehicle={vehicle} />
+              ) : (
+                <HeroFlyerStage vehicle={vehicle} />
+              )}
             </motion.div>
-          </motion.div>
-
-          {/* Text-legibility scrim darkens the base plate only — the cinematic
-              lighting layer below renders on top of it, so each profile's bloom/
-              rim-light/beam-cone reads at full intended contrast instead of
-              being crushed under the scrim. */}
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
-
-          <CinematicAtmosphere preset={atmosphere.preset} />
-
-          {/* Photo-anchored lighting (headlight optics, DRLs, village lights).
-              Mirrors the photo's two motion wrappers with identical props so
-              it tracks the arrival + scroll zoom exactly, and sits above the
-              scrim so the light reads at full strength. mix-blend-screen is
-              on this outermost wrapper because the motion transforms create
-              stacking contexts — a blend mode set any deeper would only blend
-              within that isolated group, never with the photo. */}
-          <motion.div
-            className="pointer-events-none absolute inset-0 mix-blend-screen"
-            style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
-          >
-            <motion.div key={arrivalKey} className="relative h-full w-full" {...arrivalMotion}>
-              <PlateLighting preset={atmosphere.preset} />
-            </motion.div>
-          </motion.div>
+          </AnimatePresence>
 
           {/* One-shot arrival speed streak flash */}
           <motion.div
@@ -508,66 +613,74 @@ export function DistressHero({ vehicle, onOpenLandedCostDrawer, ignitionComplete
             </span>
             <div className="flex flex-col gap-3">
               <RailButton
-                onClick={onOpenLandedCostDrawer}
+                onClick={() => onOpenLandedCostDrawer(vehicle.id)}
                 label="Open Landed Cost Drawer"
                 icon={<Wallet className="h-4 w-4" strokeWidth={1.5} />}
               />
               <RailButton
-                onClick={() => setArrivalKey((prev) => prev + 1)}
+                onClick={() => {
+                  if (flagshipIndex >= 0 && cycle.index !== flagshipIndex) cycle.select(flagshipIndex);
+                  setArrivalKey((prev) => prev + 1);
+                }}
                 label="Replay Drive-In Motion"
                 icon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
               />
             </div>
           </div>
 
-          {/* Bottom bar */}
-          <div className="relative -mt-5 flex flex-col gap-3 px-4 pb-8 sm:-mt-8 sm:px-6 lg:mt-0 lg:flex-row lg:items-end lg:justify-between lg:gap-4 lg:px-0 lg:pb-0 lg:pr-2">
-            <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/12 bg-[#1C1E22]/82 px-5 py-4 backdrop-blur-xl sm:gap-6 sm:px-7">
-              <div>
-                <p className="text-sm font-medium text-white sm:text-base">2.0L / 211 HP</p>
-                <p className="mt-0.5 text-[9px] uppercase tracking-widest text-zinc-400">
-                  Turbocharged Inline-4
-                </p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white sm:text-base">7G-DCT AWD</p>
-                <p className="mt-0.5 text-[9px] uppercase tracking-widest text-zinc-400">
-                  4MATIC Dual-Clutch
-                </p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white sm:text-base">{landedLabel}</p>
-                <p className="mt-0.5 text-[9px] uppercase tracking-widest text-zinc-400">
-                  Distress Price (Lagos)
-                </p>
-              </div>
+          {/* Bottom bar: weighted progress pills, then the active vehicle's
+              spec card + WhatsApp claim. */}
+          <div className="relative -mt-5 flex flex-col gap-3 px-4 pb-8 sm:-mt-8 sm:px-6 lg:mt-0 lg:gap-4 lg:px-0 lg:pb-0 lg:pr-2">
+            <div className="lg:max-w-[560px]">
+              <HeroQueuePills
+                slides={slides}
+                index={cycle.index}
+                runId={cycle.runId}
+                paused={cycle.paused}
+                onSelect={cycle.select}
+                onAdvance={cycle.advance}
+                onHoverChange={cycle.setHovered}
+                reducedMotion={reducedMotion}
+              />
             </div>
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
+              <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/12 bg-[#1C1E22]/82 px-5 py-4 backdrop-blur-xl sm:gap-6 sm:px-7">
+                {copy.specs.map((spec) => (
+                  <div key={spec.caption} className="min-w-0">
+                    <p className="break-words text-sm font-medium text-white sm:text-base">{spec.value}</p>
+                    <p className="mt-0.5 text-[9px] uppercase tracking-widest text-zinc-400">{spec.caption}</p>
+                  </div>
+                ))}
+              </div>
 
-            <a
-              href={claimUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Claim this GLA250 on WhatsApp"
-              className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-zinc-950 transition-colors hover:bg-emerald-400 lg:h-14 lg:min-h-0 lg:w-14 lg:px-0"
-            >
-              <span className="text-[11px] font-semibold uppercase tracking-widest lg:hidden">
-                Claim on WhatsApp
-              </span>
-              <ArrowUpRight className="h-5 w-5" strokeWidth={1.5} />
-            </a>
+              <a
+                href={copy.claimUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={copy.claimLabel}
+                className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-zinc-950 transition-colors hover:bg-emerald-400 lg:h-14 lg:min-h-0 lg:w-14 lg:px-0"
+              >
+                <span className="text-[11px] font-semibold uppercase tracking-widest lg:hidden">
+                  Claim on WhatsApp
+                </span>
+                <ArrowUpRight className="h-5 w-5" strokeWidth={1.5} />
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
-      <LagosInspectionModal
-        vehicle={vehicle}
-        isOpen={inspectionOpen}
-        onClose={() => setInspectionOpen(false)}
-        onOpenLandedCostSheet={() => {
-          setInspectionOpen(false);
-          onOpenLandedCostDrawer();
-        }}
-      />
+      {flagship && (
+        <LagosInspectionModal
+          vehicle={flagship}
+          isOpen={inspectionOpen}
+          onClose={() => setInspectionOpen(false)}
+          onOpenLandedCostSheet={() => {
+            setInspectionOpen(false);
+            onOpenLandedCostDrawer(flagship.id);
+          }}
+        />
+      )}
     </section>
   );
 }

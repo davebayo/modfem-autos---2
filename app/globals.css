@@ -450,3 +450,23 @@ input[type="number"] {
     font-size: 16px;
   }
 }
+
+/* Home hero weighted carousel: each slide's progress pill fills over exactly
+   that slide's dwell (set inline as animation-duration); pausing uses
+   animation-play-state so resume continues with the precise remaining time.
+   The keyframes are referenced from this class (not only from an inline
+   style) so the CSS build keeps them. See lib/use-hero-cycle.ts. */
+.hero-progress-fill {
+  transform-origin: left center;
+  animation-name: hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

@@ -13,23 +13,18 @@ import { ProcessGate } from "@/components/ProcessGate";
 import { EditorialDealerSignoff } from "@/components/EditorialDealerSignoff";
 
 export default function Home() {
+  // The whole live inventory feeds the hero's weighted showcase (flagship
+  // GLA first with ~2.4x dwell — see lib/hero-queue.ts).
   const allVehicles = useVehicles();
-  // The hero is dedicated exclusively to the Lagos distress-sale flagship
-  // (Vehicle #1) — fall back to the first full-res vehicle if that unit
-  // somehow isn't in the current catalog.
-  const fullResVehicles = allVehicles.filter(
-    (vehicle) => vehicle.imageResolution !== "thumbnail"
-  );
-  const candidates = fullResVehicles.length > 0 ? fullResVehicles : allVehicles;
-  const vehicle =
-    candidates.find((v) => v.isDistressSale) ?? candidates[0] ?? allVehicles[0];
 
   const [ignitionComplete, setIgnitionComplete] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerVehicleId, setDrawerVehicleId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  if (!vehicle) {
+  const drawerVehicle = allVehicles.find((v) => v.id === drawerVehicleId) ?? null;
+
+  if (allVehicles.length === 0) {
     return <div className="min-h-screen bg-zinc-950" />;
   }
 
@@ -48,9 +43,10 @@ export default function Home() {
       <div className="relative">
         <GridOverlay />
         <DistressHero
-          vehicle={vehicle}
-          onOpenLandedCostDrawer={() => setDrawerOpen(true)}
+          vehicles={allVehicles}
+          onOpenLandedCostDrawer={setDrawerVehicleId}
           ignitionComplete={ignitionComplete}
+          overlayOpen={drawerVehicle !== null || menuOpen}
         />
       </div>
 
@@ -65,11 +61,13 @@ export default function Home() {
         }}
       />
 
-      <LandedCostDrawer
-        vehicle={vehicle}
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-      />
+      {drawerVehicle && (
+        <LandedCostDrawer
+          vehicle={drawerVehicle}
+          isOpen
+          onClose={() => setDrawerVehicleId(null)}
+        />
+      )}
       <NavigationDrawer isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
     </div>
   );
