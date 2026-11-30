@@ -10,6 +10,8 @@ import {
 const VALID_ACTIONS = new Set<StoreAction["action"]>([
   "updateVehicleStatus",
   "addVehicle",
+  // Admin-only (absent from CUSTOMER_ACTIONS below): hero render + photos.
+  "updateVehicleMedia",
   "addTrackingLog",
   "updateShipment",
   "createShipment",

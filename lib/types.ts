@@ -105,6 +105,15 @@ export interface Vehicle {
   /** Real, unedited inspection photos backing the polished hero/stage
    * imagery — the "Dual-Layer Visual Truth" evidence trail. */
   inspectionGallery?: { url: string; label: string }[];
+  /** Optional editorial hero visual (a dark-studio / blue-hour render or
+   * graded photo) shown full-bleed as the hero's default "Studio View".
+   * Always labelled as a studio visual, never passed off as the lot photo.
+   * Site path ("/images/...") or https URL. */
+  heroRenderUrl?: string;
+  /** Ordered real lot / inspection photo URLs for the hero's "Actual Photos"
+   * view. When unset, getVehiclePhotos() falls back to inspectionGallery +
+   * front/rear images. */
+  photos?: string[];
   /** Confirmed mechanical spec sheet, shown verbatim rather than inferred. */
   verifiedSpecs?: {
     engine: string;

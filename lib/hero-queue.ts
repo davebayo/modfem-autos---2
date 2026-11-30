@@ -9,15 +9,15 @@ export const FLAGSHIP_DWELL_MS = 11_000;
 export const STANDARD_DWELL_MS = 4_500;
 
 /**
- * How a vehicle's photo can honestly be shown on the stage:
+ * The hero's default "Studio View" per vehicle:
  * - "plates": the GLA's three pixel-registered day/dusk/night master plates
  *   (with the calibrated headlight optics),
- * - "photo": a real full-resolution photo, shown full-bleed,
- * - "flyer": a low-res flyer capture (~300px wide) — never stretched
- *   full-bleed (the inventory promises "native thumbnail scale"), so it's
- *   presented as a framed card on a studio stage instead.
+ * - "studio": HeroStudioStage — the vehicle's heroRenderUrl if set, else its
+ *   full-res photo full-bleed, else its low-res capture framed over a
+ *   blurred full-bleed backdrop (never stretched).
+ * Every vehicle also has an "Actual Photos" view (real lot photos).
  */
-export type HeroStageMode = "plates" | "photo" | "flyer";
+export type HeroStageMode = "plates" | "studio";
 
 export interface HeroSlide {
   vehicle: Vehicle;
@@ -40,7 +40,7 @@ export function buildHeroQueue(vehicles: Vehicle[]): HeroSlide[] {
       vehicle,
       isFlagship,
       dwellMs: isFlagship ? FLAGSHIP_DWELL_MS : STANDARD_DWELL_MS,
-      mode: isFlagship ? "plates" : vehicle.imageResolution === "thumbnail" ? "flyer" : "photo",
+      mode: isFlagship ? "plates" : "studio",
     };
   });
 }

@@ -14,6 +14,7 @@ import {
   resetStore,
   updateShipment,
   updateSourcingRequestStatus,
+  updateVehicleMedia,
   updateVehicleStatus,
   useSourcingRequests,
   useVehicles,
@@ -111,6 +112,39 @@ function FieldInput({
       />
     </label>
   );
+}
+
+function FieldTextarea({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-[10px] uppercase tracking-widest text-zinc-500">{label}</span>
+      <textarea
+        value={value}
+        rows={3}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        className="resize-y border border-white/20 bg-transparent px-3 py-2 font-mono text-xs text-white placeholder:text-white/25 focus:border-white/50 focus:outline-none"
+      />
+    </label>
+  );
+}
+
+/** One URL per line (commas also accepted) → trimmed, non-empty list. */
+function parseUrlList(text: string): string[] {
+  return text
+    .split(/[\n,]+/)
+    .map((u) => u.trim())
+    .filter(Boolean);
 }
 
 function FieldSelect({
@@ -221,9 +255,18 @@ interface VehicleFormState {
   exteriorColor: string;
   status: VehicleStatus;
   imageUrl: string;
+  heroRenderUrl: string;
+  photoUrls: string;
 }
 
 const DEFAULT_FORM_YEAR = 2026;
+
+function mediaFormFromVehicle(vehicle: Vehicle | undefined) {
+  return {
+    heroRenderUrl: vehicle?.heroRenderUrl ?? "",
+    photoUrls: (vehicle?.photos ?? []).join("\n"),
+  };
+}
 
 function emptyVehicleForm(): VehicleFormState {
   return {
@@ -239,6 +282,8 @@ function emptyVehicleForm(): VehicleFormState {
     exteriorColor: "",
     status: "AVAILABLE",
     imageUrl: IMAGE_PRESETS[0].url,
+    heroRenderUrl: "",
+    photoUrls: "",
   };
 }
 
@@ -274,6 +319,8 @@ export function AdminConsole() {
     emptyVehicleForm()
   );
   const [addedMessage, setAddedMessage] = useState<string | null>(null);
+  const [mediaForm, setMediaForm] = useState(() => mediaFormFromVehicle(vehicles.find((v) => v.id === selectedVehicleId)));
+  const [mediaMessage, setMediaMessage] = useState<string | null>(null);
   const [decodingVin, setDecodingVin] = useState(false);
   const [vinDecodeError, setVinDecodeError] = useState<string | null>(null);
   const [vinDecodeSuccess, setVinDecodeSuccess] = useState<string | null>(null);
@@ -314,6 +361,25 @@ export function AdminConsole() {
     setSelectedVehicleId(vehicle?.id ?? "");
     setShipmentForm(shipmentFormFromVehicle(vehicle));
     setMilestoneForm(EMPTY_MILESTONE_FORM);
+    setMediaForm(mediaFormFromVehicle(vehicle));
+    setMediaMessage(null);
+  }
+
+  function handleSaveMedia(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedVehicle) return;
+    const photos = parseUrlList(mediaForm.photoUrls);
+    const updated = updateVehicleMedia(selectedVehicle.id, {
+      heroRenderUrl: mediaForm.heroRenderUrl.trim() || null,
+      photos,
+    });
+    if (!updated) return;
+    const kept = updated.photos?.length ?? 0;
+    const dropped = photos.length - kept;
+    setMediaForm(mediaFormFromVehicle(updated));
+    setMediaMessage(
+      `Hero media saved — ${updated.heroRenderUrl ? "studio visual set" : "no studio visual"}, ${kept} photo${kept === 1 ? "" : "s"}${dropped > 0 ? ` (${dropped} invalid URL${dropped === 1 ? "" : "s"} dropped — use /images/... or https://)` : ""}.`
+    );
   }
 
   const totalBaseCAD = useMemo(
@@ -476,6 +542,8 @@ export function AdminConsole() {
       frontImageUrl: vehicleForm.imageUrl,
       rearImageUrl: vehicleForm.imageUrl,
       thumbnailUrl: vehicleForm.imageUrl,
+      heroRenderUrl: vehicleForm.heroRenderUrl.trim() || undefined,
+      photos: parseUrlList(vehicleForm.photoUrls),
     });
 
     setVehicleForm({ ...emptyVehicleForm(), imageUrl: vehicleForm.imageUrl });
@@ -694,6 +762,35 @@ export function AdminConsole() {
                   >
                     {selectedVehicle.shipment ? "Update Shipment" : "Create Shipment"}
                   </button>
+                </form>
+
+                <form
+                  onSubmit={handleSaveMedia}
+                  className="mt-8 grid grid-cols-1 gap-4 border-t border-white/10 pt-6"
+                >
+                  <p className="text-[10px] uppercase tracking-widest text-zinc-500">
+                    Hero Media — Studio View &amp; Actual Photos
+                  </p>
+                  <FieldInput
+                    label="Hero Render URL (blank = auto studio treatment of the photo)"
+                    value={mediaForm.heroRenderUrl}
+                    onChange={(v) => setMediaForm((f) => ({ ...f, heroRenderUrl: v }))}
+                    mono
+                  />
+                  <FieldTextarea
+                    label="Actual Photo URLs — one per line (blank = gallery + front/rear images)"
+                    value={mediaForm.photoUrls}
+                    onChange={(v) => setMediaForm((f) => ({ ...f, photoUrls: v }))}
+                  />
+                  <button
+                    type="submit"
+                    className="border border-white/40 px-4 py-2.5 text-[10px] font-medium uppercase tracking-widest text-white transition-colors hover:bg-white/10"
+                  >
+                    Save Hero Media
+                  </button>
+                  {mediaMessage && (
+                    <p className="text-[10px] uppercase tracking-widest text-emerald-400">{mediaMessage}</p>
+                  )}
                 </form>
 
                 <form
@@ -916,6 +1013,20 @@ export function AdminConsole() {
               onChange={(v) => setVehicleForm((f) => ({ ...f, imageUrl: v }))}
               mono
             />
+            <FieldInput
+              label="Hero Render URL (optional studio visual)"
+              value={vehicleForm.heroRenderUrl}
+              onChange={(v) => setVehicleForm((f) => ({ ...f, heroRenderUrl: v }))}
+              mono
+            />
+            <div className="sm:col-span-2">
+              <FieldTextarea
+                label="Actual Photo URLs — one per line (hero “Actual Photos”)"
+                value={vehicleForm.photoUrls}
+                placeholder={"/images/cars/your-car-front.webp\n/images/cars/your-car-side.webp"}
+                onChange={(v) => setVehicleForm((f) => ({ ...f, photoUrls: v }))}
+              />
+            </div>
 
             <div className="sm:col-span-2">
               <p className="mb-2 text-[10px] uppercase tracking-widest text-zinc-500">

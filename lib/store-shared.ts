@@ -142,6 +142,28 @@ export interface NewVehicleInput {
   frontImageUrl: string;
   rearImageUrl: string;
   thumbnailUrl: string;
+  heroRenderUrl?: string;
+  photos?: string[];
+}
+
+export interface VehicleMediaUpdate {
+  /** null clears the render. */
+  heroRenderUrl?: string | null;
+  photos?: string[];
+}
+
+/** Media URLs accepted from the admin console: site paths or https only —
+ * never javascript:/data: URLs, and nothing next/image can't load (remote
+ * https images are rendered unoptimized, so no remotePatterns entry needed). */
+export function isAllowedMediaUrl(url: string): boolean {
+  const u = url.trim();
+  return (u.startsWith("/") && !u.startsWith("//")) || /^https:\/\/[^\s/$.?#].[^\s]*$/i.test(u);
+}
+
+export function sanitizeMediaUrls(urls: string[] | undefined): string[] | undefined {
+  if (!urls) return undefined;
+  const clean = urls.map((u) => u.trim()).filter((u) => u.length > 0 && isAllowedMediaUrl(u));
+  return [...new Set(clean)];
 }
 
 export interface ReserveVehicleBuyer {
@@ -259,15 +281,46 @@ export function applyAddVehicle(
   input: NewVehicleInput,
   recordId?: string
 ): { state: StoreState; record: VehicleRecord } {
+  const { heroRenderUrl, photos, ...rest } = input;
+  const cleanRender = heroRenderUrl && isAllowedMediaUrl(heroRenderUrl) ? heroRenderUrl.trim() : undefined;
+  const cleanPhotos = sanitizeMediaUrls(photos);
   const record: VehicleRecord = {
     id: recordId ?? nextId("vehicle"),
     name: `${input.year} ${input.make} ${input.model}`,
-    ...input,
+    ...rest,
+    ...(cleanRender ? { heroRenderUrl: cleanRender } : {}),
+    ...(cleanPhotos && cleanPhotos.length > 0 ? { photos: cleanPhotos } : {}),
   };
   return {
     state: { ...state, vehicles: [...state.vehicles, record] },
     record,
   };
+}
+
+/** Admin-only (not in the API's customer allowlist): attach/replace a
+ * vehicle's hero render and real photo list. Invalid URLs are dropped. */
+export function applyUpdateVehicleMedia(
+  state: StoreState,
+  vehicleId: string,
+  media: VehicleMediaUpdate
+): StoreState | undefined {
+  const index = state.vehicles.findIndex((v) => v.id === vehicleId);
+  if (index === -1) return undefined;
+  const current = state.vehicles[index];
+  const next: VehicleRecord = { ...current };
+  if (media.heroRenderUrl !== undefined) {
+    const url = media.heroRenderUrl?.trim();
+    if (url && isAllowedMediaUrl(url)) next.heroRenderUrl = url;
+    else delete next.heroRenderUrl;
+  }
+  if (media.photos !== undefined) {
+    const clean = sanitizeMediaUrls(media.photos) ?? [];
+    if (clean.length > 0) next.photos = clean;
+    else delete next.photos;
+  }
+  const vehicles = [...state.vehicles];
+  vehicles[index] = next;
+  return { ...state, vehicles };
 }
 
 export function applyResetStore(): StoreState {
@@ -428,6 +481,7 @@ export function applyUpdateSourcingRequestStatus(
 export type StoreAction =
   | { action: "updateVehicleStatus"; vehicleId: string; status: VehicleStatus }
   | { action: "addVehicle"; input: NewVehicleInput; recordId?: string }
+  | { action: "updateVehicleMedia"; vehicleId: string; media: VehicleMediaUpdate }
   | {
       action: "addTrackingLog";
       vehicleId: string;
@@ -482,6 +536,8 @@ export function applyStoreAction(state: StoreState, action: StoreAction): StoreS
       return applyUpdateVehicleStatus(state, action.vehicleId, action.status) ?? state;
     case "addVehicle":
       return applyAddVehicle(state, action.input, action.recordId).state;
+    case "updateVehicleMedia":
+      return applyUpdateVehicleMedia(state, action.vehicleId, action.media) ?? state;
     case "addTrackingLog":
       return applyAddTrackingLog(
         state,

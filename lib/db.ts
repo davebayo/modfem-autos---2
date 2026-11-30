@@ -150,6 +150,8 @@ async function readStateFromDatabase(prisma: PrismaClient): Promise<StoreState> 
           (v.inspectionGallery as { url: string; label: string }[] | null) ?? undefined,
         verifiedSpecs:
           (v.verifiedSpecs as VehicleRecord["verifiedSpecs"] | null) ?? undefined,
+        heroRenderUrl: v.heroRenderUrl ?? undefined,
+        photos: (v.photos as string[] | null) ?? undefined,
       })
     ),
     shipments: shipments.map(
@@ -268,6 +270,8 @@ async function writeStateWithClient(prisma: PrismaClient, state: StoreState): Pr
         locationStatus: v.locationStatus ?? null,
         inspectionGallery: v.inspectionGallery ?? undefined,
         verifiedSpecs: v.verifiedSpecs ?? undefined,
+        heroRenderUrl: v.heroRenderUrl ?? null,
+        photos: v.photos ?? undefined,
       })),
     }),
     prisma.shipment.createMany({

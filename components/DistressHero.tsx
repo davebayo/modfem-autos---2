@@ -24,7 +24,9 @@ import { getWhatsAppUrl } from "@/lib/site-config";
 import { useExchangeRate } from "@/lib/fx";
 import { buildHeroQueue, getHeroSlideCopy } from "@/lib/hero-queue";
 import { useHeroCycle } from "@/lib/use-hero-cycle";
-import { HeroFlyerStage, HeroPhotoStage, HeroQueuePills } from "@/components/HeroStage";
+import { HeroPhotoControls, HeroPhotosStage, HeroQueuePills, HeroStudioStage } from "@/components/HeroStage";
+import { SegmentedToggle } from "@/components/SegmentedToggle";
+import { getVehiclePhotos } from "@/lib/vehicles";
 import { getHeroPlate, useAtmosphere } from "@/lib/use-atmosphere";
 import { CinematicAtmosphere, PlateLighting } from "@/components/CinematicAtmosphere";
 import { LagosInspectionModal } from "@/components/LagosInspectionModal";
@@ -289,6 +291,19 @@ export function DistressHero({
   });
   const slide = slides[cycle.index];
   const vehicle = slide.vehicle;
+
+  // Studio View vs Actual Photos, remembered per vehicle: advancing to any
+  // other car derives back to "studio" with no reset effect needed.
+  const [view, setView] = useState<{ vehicleId: string; mode: "studio" | "photos"; photo: number }>({
+    vehicleId: "",
+    mode: "studio",
+    photo: 0,
+  });
+  const viewMode = view.vehicleId === vehicle.id ? view.mode : "studio";
+  const photoIndex = view.vehicleId === vehicle.id ? view.photo : 0;
+  const photoCount = getVehiclePhotos(vehicle).length;
+  // Inspecting real photos holds auto-cycling for as long as it's open.
+  const cyclePaused = cycle.paused || viewMode === "photos";
   const copy = getHeroSlideCopy(slide, fx.rate);
   const flagshipIndex = slides.findIndex((s) => s.isFlagship);
   const flagship = flagshipIndex >= 0 ? slides[flagshipIndex].vehicle : null;
@@ -493,8 +508,10 @@ export function DistressHero({
               a photo or flyer-card stage with ambient studio rim light only
               (headlight optics are camera-angle specific). */}
           <AnimatePresence initial={false}>
-            <motion.div key={vehicle.id} className="absolute inset-0" {...slideMotion}>
-              {slide.mode === "plates" ? (
+            <motion.div key={`${vehicle.id}-${viewMode}`} className="absolute inset-0" {...slideMotion}>
+              {viewMode === "photos" ? (
+                <HeroPhotosStage vehicle={vehicle} index={photoIndex} />
+              ) : slide.mode === "plates" ? (
                 <>
                   {/* Scenic stage background */}
                   <motion.div
@@ -562,10 +579,8 @@ export function DistressHero({
                   </motion.div>
 
                 </>
-              ) : slide.mode === "photo" ? (
-                <HeroPhotoStage vehicle={vehicle} />
               ) : (
-                <HeroFlyerStage vehicle={vehicle} />
+                <HeroStudioStage vehicle={vehicle} priority />
               )}
             </motion.div>
           </AnimatePresence>
@@ -583,6 +598,13 @@ export function DistressHero({
           <SpeedStreaks style={reducedMotion ? { opacity: 0 } : { opacity: scrollStreakOpacity }} />
 
           </div>
+          {viewMode === "photos" && (
+            <HeroPhotoControls
+              vehicle={vehicle}
+              index={photoIndex}
+              onIndexChange={(photo) => setView({ vehicleId: vehicle.id, mode: "photos", photo })}
+            />
+          )}
           {/* Holds the backdrop box's space in the mobile flow. */}
           <div aria-hidden className="aspect-[4/3] w-full sm:aspect-[16/10] lg:hidden" />
           {/* Top floating nav — desktop only; below lg the shared sticky
@@ -631,12 +653,22 @@ export function DistressHero({
           {/* Bottom bar: weighted progress pills, then the active vehicle's
               spec card + WhatsApp claim. */}
           <div className="relative -mt-5 flex flex-col gap-3 px-4 pb-8 sm:-mt-8 sm:px-6 lg:mt-0 lg:gap-4 lg:px-0 lg:pb-0 lg:pr-2">
-            <div className="lg:max-w-[560px]">
+            <div className="flex flex-col gap-2 lg:max-w-[560px]">
+              <div className="w-full max-w-[20rem] rounded-full bg-[#101216]/95">
+                <SegmentedToggle
+                  value={viewMode}
+                  onChange={(mode) => setView({ vehicleId: vehicle.id, mode, photo: 0 })}
+                  options={[
+                    { label: "Studio View", value: "studio" },
+                    { label: `Actual Photos (${photoCount})`, value: "photos" },
+                  ]}
+                />
+              </div>
               <HeroQueuePills
                 slides={slides}
                 index={cycle.index}
                 runId={cycle.runId}
-                paused={cycle.paused}
+                paused={cyclePaused}
                 onSelect={cycle.select}
                 onAdvance={cycle.advance}
                 onHoverChange={cycle.setHovered}

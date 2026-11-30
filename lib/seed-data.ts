@@ -85,6 +85,16 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       { url: "/images/cars/gla/gla-rear-cabin.webp", label: "Rear Leather Seats" },
       { url: "/images/cars/gla/gla-side-lagos.webp", label: "Lagos Street Side Profile" },
     ],
+    // Real Lagos lot photos for the hero's "Actual Photos" view (the studio
+    // view uses the day/dusk/night master plates in public/images/hero/).
+    photos: [
+      "/images/cars/mercedes-gla-front.webp",
+      "/images/cars/gla/gla-side-lagos.webp",
+      "/images/cars/gla/gla-cockpit.webp",
+      "/images/cars/gla/gla-rear-cabin.webp",
+      "/images/cars/gla/gla-engine.webp",
+      "/images/cars/gla/gla-trunk.webp",
+    ],
     frontImageUrl: "/images/cars/mercedes-gla-front.webp",
     rearImageUrl: "/images/cars/mercedes-gla-front.webp",
     thumbnailUrl: "/images/cars/mercedes-gla-front.webp",
@@ -112,6 +122,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       drivetrain: "AWD",
       exteriorColor: "White",
     },
+    photos: ["/images/cars/kia-sportage-front.webp", "/images/cars/kia-sportage-side.webp"],
     frontImageUrl: "/images/cars/kia-sportage-front.webp",
     rearImageUrl: "/images/cars/kia-sportage-side.webp",
     thumbnailUrl: "/images/cars/kia-sportage-front.webp",

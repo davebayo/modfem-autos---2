@@ -109,6 +109,10 @@ model Vehicle {
   locationStatus    String?  @map("location_status")
   inspectionGallery Json?    @map("inspection_gallery")
   verifiedSpecs     Json?    @map("verified_specs")
+  // Hero showcase media: optional editorial "Studio View" visual + ordered
+  // real lot/inspection photo URLs (JSON string[]) for "Actual Photos".
+  heroRenderUrl     String?  @map("hero_render_url")
+  photos            Json?    @map("photos")
 
   owner   User?  @relation(fields: [ownerId], references: [id])
   ownerId String? @map("owner_id")

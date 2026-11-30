@@ -11,6 +11,7 @@ import { cloneSeed, SEED_STATE, StoreState, VehicleRecord } from "./seed-data";
 import {
   applyAddTrackingLog,
   applyAddVehicle,
+  applyUpdateVehicleMedia,
   applyCreateShipment,
   applyCreateSourcingRequest,
   applyReserveVehicle,
@@ -24,6 +25,7 @@ import {
   NewSourcingRequestInput,
   NewVehicleInput,
   normalizeSnapshot,
+  VehicleMediaUpdate,
   PublicStoreSnapshot,
   ReservationResult,
   ReserveVehicleBuyer,
@@ -36,6 +38,7 @@ import {
 export type {
   NewSourcingRequestInput,
   NewVehicleInput,
+  VehicleMediaUpdate,
   ReservationResult,
   ReserveVehicleBuyer,
   ReserveVehicleOptions,
@@ -367,6 +370,15 @@ export function addVehicle(input: NewVehicleInput): Vehicle {
   persist(nextState);
   postActionToServer({ action: "addVehicle", input, recordId: record.id });
   return joinVehicle(record, nextState);
+}
+
+/** Admin: attach/replace a vehicle's hero render + real photo list. */
+export function updateVehicleMedia(vehicleId: string, media: VehicleMediaUpdate): Vehicle | undefined {
+  const nextState = applyUpdateVehicleMedia(getState(), vehicleId, media);
+  if (!nextState) return undefined;
+  persist(nextState);
+  postActionToServer({ action: "updateVehicleMedia", vehicleId, media });
+  return getVehicleByVinOrId(vehicleId);
 }
 
 export function resetStore(): void {
