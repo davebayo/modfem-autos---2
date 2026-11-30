@@ -375,7 +375,7 @@ export function DistressHero({
       <div className="relative z-20 flex min-h-[100svh] w-full flex-col lg:flex-row">
         {/* LEFT: Frosted glass architectural pillar — leaves the car and
             highway on the right 70% completely unobstructed */}
-        <div className="flex w-full flex-col justify-between border-r border-white/[0.14] bg-black/45 p-6 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl sm:p-8 lg:min-h-screen lg:w-[30%] lg:p-12"
+        <div className="flex w-full min-w-0 flex-col justify-between overflow-visible border-r border-white/[0.14] bg-black/45 p-6 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl sm:p-8 lg:min-h-screen lg:w-[30%] lg:p-12"
           onPointerEnter={(e) => e.pointerType === "mouse" && cycle.setHovered(true)}
           onPointerLeave={(e) => e.pointerType === "mouse" && cycle.setHovered(false)}
         >
@@ -391,9 +391,9 @@ export function DistressHero({
             {/* popLayout: the outgoing copy is lifted out of flow and fades
                 while the new copy fades in at the same moment, so the
                 headline never lags the (instantly bound) spec card. */}
-            <div className="relative">
+            <div className="relative min-w-0 max-w-full">
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div key={vehicle.id} className="flex w-full flex-col gap-5" {...copyMotion}>
+              <motion.div key={vehicle.id} className="flex w-full min-w-0 max-w-full flex-col gap-5" {...copyMotion}>
                 <div className="inline-flex w-fit max-w-full flex-nowrap items-center gap-2 rounded-full border border-white/12 bg-[#101216] p-1 pr-3 shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
                   <span
                     className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 ${
@@ -426,7 +426,7 @@ export function DistressHero({
                   {copy.headline[1]}
                 </h1>
 
-                <p className="max-w-sm text-sm font-light leading-relaxed text-zinc-300">{copy.description}</p>
+                <p className="max-w-full break-words text-sm font-light leading-relaxed text-zinc-300 sm:max-w-sm">{copy.description}</p>
               </motion.div>
             </AnimatePresence>
             </div>

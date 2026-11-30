@@ -16,7 +16,7 @@ import {
   TrackingLog,
   VehicleStatus,
 } from "./types";
-import { cloneSeed, StoreState, VehicleRecord } from "./seed-data";
+import { cloneSeed, healStateMedia, StoreState, VehicleRecord } from "./seed-data";
 import { applyStoreAction, StoreAction } from "./store-shared";
 
 /**
@@ -489,8 +489,15 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
   return result;
 }
 
+/** Every read is passed through healStateMedia (lib/seed-data.ts): rows or
+ * a JSON store persisted before the persona renders shipped (NULL media
+ * columns, retired render paths) are brought up to date with this deploy
+ * on the way out, so Studio View never falls back for a stale record. */
 async function readState(): Promise<StoreState> {
-  return isDatabaseConfigured() ? withPrisma(readStateFromDatabase) : readStateFromJsonFile();
+  const state = isDatabaseConfigured()
+    ? await withPrisma(readStateFromDatabase)
+    : await readStateFromJsonFile();
+  return healStateMedia(state);
 }
 
 async function writeState(state: StoreState): Promise<void> {

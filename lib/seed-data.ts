@@ -490,3 +490,62 @@ export const SEED_STATE: StoreState = {
 export function cloneSeed(): StoreState {
   return JSON.parse(JSON.stringify(SEED_STATE)) as StoreState;
 }
+
+// ---------------------------------------------------------------------------
+// Hero media migration for persisted state
+// ---------------------------------------------------------------------------
+
+/** Studio View render paths seed vehicles used to point at before their
+ * persona renders shipped. None of these files exist; a persisted record
+ * (browser cache, JSON store, DB row) still carrying one would 404 and drop
+ * Studio View to the fallback card. Add a path here whenever a seed render
+ * is renamed or replaced. */
+const RETIRED_HERO_RENDER_PATHS = new Set([
+  "/images/hero/kia-sportage.webp",
+  "/images/hero/toyota-camry-se.webp",
+  "/images/hero/lexus-rx350.webp",
+  "/images/hero/toyota-venza.webp",
+  "/images/hero/acura-mdx.webp",
+]);
+
+const SEED_VEHICLE_MEDIA = new Map(SEED_VEHICLES.map((v) => [v.id, v]));
+
+/**
+ * Brings a persisted seed vehicle's hero media up to date with this deploy:
+ *  - a retired render path → the current seed render;
+ *  - a record with no `personaEffect` predates the persona feature (the admin
+ *    Hero Media editor always saves one), so any missing render/photos/effect
+ *    is backfilled from the seed. A deliberate admin "clear render" carries a
+ *    personaEffect and is therefore left alone.
+ * Admin-added (non-seed) vehicles are returned untouched. Returns the same
+ * object when nothing changed.
+ */
+export function healSeedVehicleMedia(vehicle: VehicleRecord): VehicleRecord {
+  const seed = SEED_VEHICLE_MEDIA.get(vehicle.id);
+  if (!seed) return vehicle;
+  const predatesPersona = vehicle.personaEffect === undefined || vehicle.personaEffect === null;
+  const retired = vehicle.heroRenderUrl !== undefined && RETIRED_HERO_RENDER_PATHS.has(vehicle.heroRenderUrl);
+  const heroRenderUrl =
+    retired || (predatesPersona && !vehicle.heroRenderUrl) ? seed.heroRenderUrl : vehicle.heroRenderUrl;
+  const photos = predatesPersona && !vehicle.photos?.length ? seed.photos : vehicle.photos;
+  const personaEffect = predatesPersona ? seed.personaEffect : vehicle.personaEffect;
+  if (
+    heroRenderUrl === vehicle.heroRenderUrl &&
+    photos === vehicle.photos &&
+    personaEffect === vehicle.personaEffect
+  ) {
+    return vehicle;
+  }
+  return { ...vehicle, heroRenderUrl, photos, personaEffect };
+}
+
+/** healSeedVehicleMedia over a whole state; same object when unchanged. */
+export function healStateMedia(state: StoreState): StoreState {
+  let changed = false;
+  const vehicles = state.vehicles.map((v) => {
+    const healed = healSeedVehicleMedia(v);
+    if (healed !== v) changed = true;
+    return healed;
+  });
+  return changed ? { ...state, vehicles } : state;
+}

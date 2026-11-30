@@ -7,7 +7,7 @@ import {
   Vehicle,
   VehicleStatus,
 } from "./types";
-import { cloneSeed, SEED_STATE, StoreState, VehicleRecord } from "./seed-data";
+import { cloneSeed, healSeedVehicleMedia, healStateMedia, SEED_STATE, StoreState, VehicleRecord } from "./seed-data";
 import {
   applyAddTrackingLog,
   applyAddVehicle,
@@ -65,7 +65,7 @@ const SEED_VEHICLE_BY_ID = new Map(SEED_STATE.vehicles.map((v) => [v.id, v]));
 function mergeVehicleDefaults(vehicle: VehicleRecord): VehicleRecord {
   const seedVehicle = SEED_VEHICLE_BY_ID.get(vehicle.id);
   if (!seedVehicle) return vehicle;
-  return {
+  return healSeedVehicleMedia({
     ...vehicle,
     imageResolution: vehicle.imageResolution ?? seedVehicle.imageResolution,
     isSampleEstimate: vehicle.isSampleEstimate ?? seedVehicle.isSampleEstimate,
@@ -74,7 +74,40 @@ function mergeVehicleDefaults(vehicle: VehicleRecord): VehicleRecord {
     locationStatus: vehicle.locationStatus ?? seedVehicle.locationStatus,
     inspectionGallery: vehicle.inspectionGallery ?? seedVehicle.inspectionGallery,
     verifiedSpecs: vehicle.verifiedSpecs ?? seedVehicle.verifiedSpecs,
-  };
+  });
+}
+
+/** Re-applies the CURRENT deploy's hero presentation (heroRenderUrl, photos,
+ * personaEffect) to every seed vehicle. These are deploy-owned assets: when a
+ * render is renamed/replaced (e.g. lexus-rx350.webp → lexus-rx-persona.jpg),
+ * a browser's cached copy still points at the old path, which 404s and drops
+ * Studio View to the fallback card. Worse, the stale paths make the cache
+ * look "mutated" next to a cold-started (pristine) server, so the sync guard
+ * below would keep them and — for an admin session — push them back up to
+ * the server for every visitor. Used only in that guard branch: whenever the
+ * server has real state, the client adopts the server's values (including
+ * any admin Hero Media edits) wholesale. */
+function withSeedPresentation(state: StoreState): StoreState {
+  let changed = false;
+  const vehicles = state.vehicles.map((vehicle) => {
+    const seed = SEED_VEHICLE_BY_ID.get(vehicle.id);
+    if (!seed) return vehicle;
+    if (
+      vehicle.heroRenderUrl === seed.heroRenderUrl &&
+      vehicle.personaEffect === seed.personaEffect &&
+      JSON.stringify(vehicle.photos) === JSON.stringify(seed.photos)
+    ) {
+      return vehicle;
+    }
+    changed = true;
+    return {
+      ...vehicle,
+      heroRenderUrl: seed.heroRenderUrl,
+      photos: seed.photos,
+      personaEffect: seed.personaEffect,
+    };
+  });
+  return changed ? { ...state, vehicles } : state;
 }
 
 function readStorage(): StoreState | null {
@@ -105,7 +138,12 @@ let memoryState: StoreState | null = null;
 
 function getState(): StoreState {
   if (!memoryState) {
-    memoryState = readStorage() ?? cloneSeed();
+    const stored = readStorage();
+    // readStorage() migrates as it reads (field backfill + stale hero media);
+    // write the migrated copy back once so the cache itself stops carrying
+    // retired render paths.
+    if (stored) writeStorage(stored);
+    memoryState = stored ?? cloneSeed();
   }
   return memoryState;
 }
@@ -203,11 +241,16 @@ function syncWithServer(): void {
       }
 
       if (localHasMutations && isPristineSnapshot(data)) {
-        postActionToServer({ action: "replaceState", state: localStateAtSync });
+        // Keep the local mutations, but never resurrect stale hero media.
+        const healed = withSeedPresentation(localStateAtSync);
+        if (healed !== localStateAtSync) persist(healed);
+        if (!isPristineSnapshot(computeSnapshot(healed))) {
+          postActionToServer({ action: "replaceState", state: healed });
+        }
         return;
       }
 
-      persist(normalizeSnapshot(data));
+      persist(healStateMedia(normalizeSnapshot(data)));
     })
     .catch(() => {
       // No server reachable — keep running on the local/optimistic cache.

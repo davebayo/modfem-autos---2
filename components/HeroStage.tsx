@@ -42,7 +42,7 @@ function BlurredBackdrop({ src }: { src: string }) {
 /** The studio fallback while a vehicle has no loadable render: a dark,
  * photo-free editorial stage (raw lot photos are reserved for "Actual
  * Photos") with the vehicle's name set large and a pointer to the toggle. */
-function DarkStageCard({ vehicle }: { vehicle: Vehicle }) {
+function DarkStageCard({ vehicle, showCopy = true }: { vehicle: Vehicle; showCopy?: boolean }) {
   return (
     <div
       className="absolute inset-0"
@@ -51,7 +51,11 @@ function DarkStageCard({ vehicle }: { vehicle: Vehicle }) {
           "radial-gradient(ellipse 65% 55% at 50% 40%, #1b1f27 0%, #0f1116 55%, #0A0B0E 100%)",
       }}
     >
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 pb-10 text-center sm:gap-3 sm:pb-14 lg:left-[30%] lg:px-24 lg:pb-[17rem] lg:pt-24">
+      <div
+        className={`absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 pb-10 text-center sm:gap-3 sm:pb-14 lg:left-[30%] lg:px-24 lg:pb-[17rem] lg:pt-24 ${
+          showCopy ? "" : "hidden"
+        }`}
+      >
         <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-emerald-400/80">
           {vehicle.year} · {vehicle.make}
         </p>
@@ -102,7 +106,10 @@ export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; prior
         aria-hidden={renderState === "loaded"}
         className={`absolute inset-0 ${renderState === "loaded" ? "invisible [transition:visibility_0s_500ms]" : ""}`}
       >
-        <DarkStageCard vehicle={vehicle} />
+        {/* While a render is still loading, show the empty dark stage only —
+            "render in production" is reserved for a vehicle that has no
+            render (or whose file failed), not one that's on its way. */}
+        <DarkStageCard vehicle={vehicle} showCopy={!renderUrl || renderState === "failed"} />
       </div>
       {renderUrl && renderState !== "failed" && (
         <div
