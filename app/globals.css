@@ -470,3 +470,102 @@ input[type="number"] {
     transform: scaleX(1);
   }
 }
+
+/* Persona stage atmospheres (components/VehicleStageArt.tsx). Each layer sets
+   its own animation-duration/-delay inline; these classes carry the keyframes
+   (referenced here so the CSS build keeps them). Transform/opacity only, so
+   everything stays on the compositor. Note: layers are centred with the
+   individual `translate` property, so these `transform` keyframes compose
+   with it instead of overwriting it. */
+.persona-anim {
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+.persona-rain {
+  animation-name: persona-rain;
+  animation-timing-function: linear;
+}
+.persona-breathe {
+  animation-name: persona-breathe;
+  animation-direction: alternate;
+}
+.persona-sway {
+  animation-name: persona-sway;
+  animation-direction: alternate;
+}
+.persona-mote {
+  animation-name: persona-mote;
+  animation-timing-function: linear;
+  opacity: 0;
+}
+.persona-pan {
+  animation-name: persona-pan;
+  animation-direction: alternate;
+}
+.persona-twinkle {
+  animation-name: persona-twinkle;
+  animation-direction: alternate;
+}
+.persona-glide {
+  animation-name: persona-glide;
+  opacity: 0;
+}
+.persona-streak {
+  animation-name: persona-streak;
+  animation-timing-function: linear;
+  opacity: 0;
+}
+.persona-mist {
+  animation-name: persona-mist;
+  animation-direction: alternate;
+}
+@keyframes persona-rain {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--rain-shift, 260px)); }
+}
+@keyframes persona-breathe {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+@keyframes persona-sway {
+  from { transform: rotate(-2.5deg); opacity: 0.65; }
+  to { transform: rotate(2.5deg); opacity: 1; }
+}
+@keyframes persona-mote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: var(--mote-o, 0.8); }
+  80% { opacity: var(--mote-o, 0.8); }
+  100% { transform: translate(var(--mote-dx, 2cqw), var(--mote-dy, 3cqw)); opacity: 0; }
+}
+@keyframes persona-pan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+@keyframes persona-twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@keyframes persona-glide {
+  0% { transform: translateX(650%); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(-150%); opacity: 0; }
+}
+@keyframes persona-streak {
+  0% { transform: translateX(80%); opacity: 0; }
+  30% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateX(-180%); opacity: 0; }
+}
+@keyframes persona-mist {
+  from { transform: translateX(-9%); }
+  to { transform: translateX(9%); }
+}
+/* Reduced motion: hold every layer still. Elements whose resting opacity is
+   0 (motes, glide, streaks) stay hidden; the static light remains. */
+@media (prefers-reduced-motion: reduce) {
+  .persona-anim {
+    animation: none !important;
+  }
+}

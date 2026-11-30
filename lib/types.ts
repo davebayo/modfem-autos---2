@@ -66,6 +66,15 @@ export interface Shipment {
   billOfLadingVerified: boolean;
 }
 
+/** Per-vehicle Studio View atmosphere (components/VehicleStageArt.tsx). */
+export type PersonaEffect =
+  | "gla-rain"
+  | "canyon-sun"
+  | "bridge-bokeh"
+  | "boulevard-streaks"
+  | "highland-mist"
+  | "studio-rim";
+
 export interface Vehicle {
   id: string;
   vin: string;
@@ -110,6 +119,10 @@ export interface Vehicle {
    * Always labelled as a studio visual, never passed off as the lot photo.
    * Site path ("/images/...") or https URL. */
   heroRenderUrl?: string;
+  /** Lightweight ambient atmosphere layered over the Studio View render,
+   * tailored to that render's world (see components/VehicleStageArt.tsx).
+   * Unset → "studio-rim". */
+  personaEffect?: PersonaEffect;
   /** Ordered real lot / inspection photo URLs for the hero's "Actual Photos"
    * view. When unset, getVehiclePhotos() falls back to inspectionGallery +
    * front/rear images. */

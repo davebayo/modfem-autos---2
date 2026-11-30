@@ -88,6 +88,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     // Studio View render — the GLA's own dusk master plate. (As the hero
     // flagship it shows all three day/dusk/night plates + headlight optics.)
     heroRenderUrl: "/images/hero/gla-dusk.webp",
+    personaEffect: "gla-rain",
     // Real Lagos lot photos for the hero's "Actual Photos" view (the studio
     // view uses the day/dusk/night master plates in public/images/hero/).
     photos: [
@@ -125,10 +126,11 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       drivetrain: "AWD",
       exteriorColor: "White",
     },
-    // Dedicated Studio View render — drop the file at this exact path to
-    // light it up (until it exists the hero shows a photo-free dark-stage
-    // card; raw lot photos stay in "Actual Photos" via photos[] below).
-    heroRenderUrl: "/images/hero/kia-sportage.webp",
+    // Dedicated Studio View persona render (full-bleed, with its matching
+    // personaEffect atmosphere); raw lot photos stay in "Actual Photos" via
+    // photos[] below.
+    heroRenderUrl: "/images/hero/kia-sportage-persona.jpg",
+    personaEffect: "canyon-sun",
     photos: ["/images/cars/kia-sportage-front.webp", "/images/cars/kia-sportage-side.webp"],
     frontImageUrl: "/images/cars/kia-sportage-front.webp",
     rearImageUrl: "/images/cars/kia-sportage-side.webp",
@@ -154,10 +156,11 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       drivetrain: "FWD",
       exteriorColor: "Silver",
     },
-    // Dedicated Studio View render — drop the file at this exact path to
-    // light it up (until it exists the hero shows a photo-free dark-stage
-    // card; raw lot photos stay in "Actual Photos" via photos[] below).
-    heroRenderUrl: "/images/hero/toyota-camry-se.webp",
+    // Dedicated Studio View persona render (full-bleed, with its matching
+    // personaEffect atmosphere); raw lot photos stay in "Actual Photos" via
+    // photos[] below.
+    heroRenderUrl: "/images/hero/toyota-camry-persona.jpg",
+    personaEffect: "boulevard-streaks",
     photos: ["/images/cars/toyota-camry.webp"],
     frontImageUrl: "/images/cars/toyota-camry.webp",
     rearImageUrl: "/images/cars/toyota-camry.webp",
@@ -183,10 +186,11 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       drivetrain: "AWD",
       exteriorColor: "Dark Grey",
     },
-    // Dedicated Studio View render — drop the file at this exact path to
-    // light it up (until it exists the hero shows a photo-free dark-stage
-    // card; raw lot photos stay in "Actual Photos" via photos[] below).
-    heroRenderUrl: "/images/hero/lexus-rx350.webp",
+    // Dedicated Studio View persona render (full-bleed, with its matching
+    // personaEffect atmosphere); raw lot photos stay in "Actual Photos" via
+    // photos[] below.
+    heroRenderUrl: "/images/hero/lexus-rx-persona.jpg",
+    personaEffect: "bridge-bokeh",
     photos: ["/images/cars/lexus-rx.webp"],
     frontImageUrl: "/images/cars/lexus-rx.webp",
     rearImageUrl: "/images/cars/lexus-rx.webp",
@@ -213,10 +217,11 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       drivetrain: "AWD",
       exteriorColor: "Dark Grey",
     },
-    // Dedicated Studio View render — drop the file at this exact path to
-    // light it up (until it exists the hero shows a photo-free dark-stage
-    // card; raw lot photos stay in "Actual Photos" via photos[] below).
-    heroRenderUrl: "/images/hero/toyota-venza.webp",
+    // Dedicated Studio View persona render (full-bleed, with its matching
+    // personaEffect atmosphere); raw lot photos stay in "Actual Photos" via
+    // photos[] below.
+    heroRenderUrl: "/images/hero/toyota-venza-persona.jpg",
+    personaEffect: "highland-mist",
     photos: ["/images/cars/toyota-venza.webp"],
     frontImageUrl: "/images/cars/toyota-venza.webp",
     rearImageUrl: "/images/cars/toyota-venza.webp",
@@ -247,6 +252,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     // light it up (until it exists the hero shows a photo-free dark-stage
     // card; raw lot photos stay in "Actual Photos" via photos[] below).
     heroRenderUrl: "/images/hero/acura-mdx.webp",
+    personaEffect: "studio-rim",
     photos: ["/images/cars/acura-mdx.webp"],
     frontImageUrl: "/images/cars/acura-mdx.webp",
     rearImageUrl: "/images/cars/acura-mdx.webp",

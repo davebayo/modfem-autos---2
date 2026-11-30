@@ -7,26 +7,11 @@ import { HeroSlide } from "@/lib/hero-queue";
 import { Vehicle } from "@/lib/types";
 import { getVehiclePhotos } from "@/lib/vehicles";
 import { isAllowedMediaUrl } from "@/lib/store-shared";
+import { resolvePersonaEffect, StudioRimLight, VehicleStageArt } from "@/components/VehicleStageArt";
 
 /** Remote (https) media from the admin console renders unoptimized so it
  * never trips next/image's remotePatterns check; site paths stay optimized. */
 const isRemote = (url: string) => /^https:\/\//i.test(url);
-
-/** Ambient studio rim light used on every non-GLA stage: cool edge kickers
- * and a soft top key light. Deliberately NOT headlight optics — those are
- * calibrated to the GLA plates' exact camera angle and would sit off the
- * lamps on any other photo. */
-function StudioRimLight() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 mix-blend-screen"
-      style={{
-        background:
-          "radial-gradient(ellipse 60% 45% at 50% 0%, rgba(220,232,255,0.16), transparent 70%), radial-gradient(ellipse 30% 60% at 0% 55%, rgba(170,200,255,0.12), transparent 70%), radial-gradient(ellipse 30% 60% at 100% 55%, rgba(170,200,255,0.12), transparent 70%)",
-      }}
-    />
-  );
-}
 
 /** Legibility scrim matching the GLA stage's, so the spec card, pills and
  * view toggle read the same over any vehicle. */
@@ -94,8 +79,9 @@ function DarkStageCard({ vehicle }: { vehicle: Vehicle }) {
  * Default "Studio View" for every non-GLA vehicle (the GLA keeps its
  * day/dusk/night master plates). Studio View never shows raw lot photos —
  * those are reserved for "Actual Photos":
- *  - `heroRenderUrl` (a dedicated editorial render under /images/hero/ or an
- *    https URL) full-bleed, object-cover, labelled "Studio render";
+ *  - `heroRenderUrl` (a dedicated persona render under /images/hero/ or an
+ *    https URL) full-bleed, object-cover, labelled "Studio render", with the
+ *    vehicle's `personaEffect` atmosphere (<VehicleStageArt>) over it;
  *  - otherwise — or while/if that file fails to load — the photo-free
  *    <DarkStageCard>. The card is always the base layer and the render fades
  *    in only on a successful load, so a not-yet-delivered render file never
@@ -109,7 +95,15 @@ export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; prior
 
   return (
     <div className="absolute inset-0 bg-[#0A0B0E]">
-      <DarkStageCard vehicle={vehicle} />
+      {/* Base layer. Once the render has faded in over it, it's hidden
+          (after the 500ms fade, so there's no flash) so assistive tech
+          doesn't announce "render in production" over a loaded render. */}
+      <div
+        aria-hidden={renderState === "loaded"}
+        className={`absolute inset-0 ${renderState === "loaded" ? "invisible [transition:visibility_0s_500ms]" : ""}`}
+      >
+        <DarkStageCard vehicle={vehicle} />
+      </div>
       {renderUrl && renderState !== "failed" && (
         <div
           className={`absolute inset-0 transition-opacity duration-500 ${
@@ -128,6 +122,9 @@ export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; prior
             onError={() => setRenderState("failed")}
           />
           <StageScrim />
+          {/* The render's own ambient atmosphere (sunbeams, horizon shimmer,
+              fog...), fading in with it. */}
+          <VehicleStageArt effect={resolvePersonaEffect(vehicle)} />
           <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/60 lg:right-24 lg:top-24">
             Studio render
           </span>

@@ -29,6 +29,7 @@ import { SegmentedToggle } from "@/components/SegmentedToggle";
 import { getVehiclePhotos } from "@/lib/vehicles";
 import { getHeroPlate, useAtmosphere } from "@/lib/use-atmosphere";
 import { CinematicAtmosphere, PlateLighting } from "@/components/CinematicAtmosphere";
+import { resolvePersonaEffect, VehicleStageArt } from "@/components/VehicleStageArt";
 import { LagosInspectionModal } from "@/components/LagosInspectionModal";
 import { ModfemLogoMark } from "@/components/ui/ModfemLogoMark";
 
@@ -43,10 +44,10 @@ interface DistressHeroProps {
   overlayOpen?: boolean;
 }
 
-function SpeedStreaks({ style }: { style?: MotionStyle }) {
+function SpeedStreaks({ style, className = "" }: { style?: MotionStyle; className?: string }) {
   return (
     <motion.div
-      className="pointer-events-none absolute inset-0"
+      className={`pointer-events-none absolute inset-0 ${className}`}
       style={{
         backgroundImage:
           "repeating-linear-gradient(112deg, rgba(255,255,255,0.55) 0px, rgba(255,255,255,0.55) 2px, transparent 2px, transparent 44px)",
@@ -561,6 +562,7 @@ export function DistressHero({
                   <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
 
                   <CinematicAtmosphere preset={atmosphere.preset} />
+                  <VehicleStageArt effect={resolvePersonaEffect(vehicle)} />
 
                   {/* Photo-anchored lighting (headlight optics, DRLs, village lights).
                       Mirrors the photo's two motion wrappers with identical props so
@@ -594,8 +596,13 @@ export function DistressHero({
           >
             <SpeedStreaks />
           </motion.div>
-          {/* Scroll-driven speed streaks */}
-          <SpeedStreaks style={reducedMotion ? { opacity: 0 } : { opacity: scrollStreakOpacity }} />
+          {/* Scroll-driven speed streaks — desktop only: on phones the stage
+              sits at the top of the page, so any scroll would lay these hard
+              lines over the persona render and its atmosphere. */}
+          <SpeedStreaks
+            className="hidden lg:block"
+            style={reducedMotion ? { opacity: 0 } : { opacity: scrollStreakOpacity }}
+          />
 
           </div>
           {viewMode === "photos" && (

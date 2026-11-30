@@ -113,6 +113,7 @@ model Vehicle {
   // real lot/inspection photo URLs (JSON string[]) for "Actual Photos".
   heroRenderUrl     String?  @map("hero_render_url")
   photos            Json?    @map("photos")
+  personaEffect     String?  @map("persona_effect")
 
   owner   User?  @relation(fields: [ownerId], references: [id])
   ownerId String? @map("owner_id")
