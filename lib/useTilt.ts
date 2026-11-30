@@ -1,7 +1,8 @@
 "use client";
 
 import { RefObject, MouseEvent } from "react";
-import { useSpring, useReducedMotion } from "framer-motion";
+import { useSpring } from "framer-motion";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 
 /** Lightweight pointer-driven 3D tilt. Takes a ref the caller created with
  * `useRef` directly (kept out of this hook's return value so the ref prop
@@ -10,7 +11,7 @@ import { useSpring, useReducedMotion } from "framer-motion";
  * `motion.div`. No-ops entirely when the user has `prefers-reduced-motion`
  * set. */
 export function useTilt(ref: RefObject<HTMLDivElement | null>, maxDeg = 8) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useHydratedReducedMotion();
   const rotateX = useSpring(0, { stiffness: 300, damping: 30 });
   const rotateY = useSpring(0, { stiffness: 300, damping: 30 });
 

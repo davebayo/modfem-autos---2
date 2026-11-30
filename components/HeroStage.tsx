@@ -110,21 +110,34 @@ export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; prior
             renderState === "loaded" ? "opacity-100" : "opacity-0"
           }`}
         >
-          <Image
-            src={renderUrl}
-            alt={`${label} — studio render`}
-            fill
-            priority={priority}
-            sizes="100vw"
-            unoptimized={isRemote(renderUrl)}
-            className="object-cover object-center"
-            onLoad={() => setRenderState("loaded")}
-            onError={() => setRenderState("failed")}
-          />
+          {/* Desktop framing: the copy panel covers the hero's left ~30%, so
+              a car composed left of centre (e.g. the MDX's nose and Jewel
+              Eye lamps) would hide under it. On lg the sharp render lives in
+              the stage column (left-[30%]) like Actual Photos, with a blurred
+              copy of itself behind the panel; phones stay full-bleed. */}
+          <div className="hidden lg:block">
+            <BlurredBackdrop src={renderUrl} />
+          </div>
+          <div className="absolute inset-0 lg:left-[30%]">
+            <Image
+              src={renderUrl}
+              alt={`${label} — studio render`}
+              fill
+              priority={priority}
+              sizes="(min-width: 1024px) 70vw, 100vw"
+              unoptimized={isRemote(renderUrl)}
+              className="object-cover object-center"
+              onLoad={() => setRenderState("loaded")}
+              onError={() => setRenderState("failed")}
+            />
+          </div>
           <StageScrim />
           {/* The render's own ambient atmosphere (sunbeams, horizon shimmer,
-              fog...), fading in with it. */}
-          <VehicleStageArt effect={resolvePersonaEffect(vehicle)} />
+              fog...), fading in with it. Same box as the sharp render, so the
+              photo-anchored effects stay registered to it. */}
+          <div className="absolute inset-0 lg:left-[30%]">
+            <VehicleStageArt effect={resolvePersonaEffect(vehicle)} />
+          </div>
           <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/60 lg:right-24 lg:top-24">
             Studio render
           </span>

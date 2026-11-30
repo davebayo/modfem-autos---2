@@ -248,10 +248,10 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       drivetrain: "AWD",
       exteriorColor: "Black",
     },
-    // Dedicated Studio View render — drop the file at this exact path to
-    // light it up (until it exists the hero shows a photo-free dark-stage
-    // card; raw lot photos stay in "Actual Photos" via photos[] below).
-    heroRenderUrl: "/images/hero/acura-mdx.webp",
+    // Dedicated Studio View persona render (full-bleed, with its matching
+    // personaEffect atmosphere); raw lot photos stay in "Actual Photos" via
+    // photos[] below.
+    heroRenderUrl: "/images/hero/acura-mdx-persona.jpg",
     personaEffect: "studio-rim",
     photos: ["/images/cars/acura-mdx.webp"],
     frontImageUrl: "/images/cars/acura-mdx.webp",

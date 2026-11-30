@@ -39,6 +39,58 @@ export function StudioRimLight() {
   );
 }
 
+/** `studio-rim` over an actual render: the same rim glow plus a slow
+ * slate-blue coastal shimmer along the sea horizon and a soft Jewel Eye LED
+ * reflection pooled on the wet asphalt under the front lamps. Anchored to the
+ * MDX coastal plate (2752×1536: horizon y ≈ 23%, front-left Jewel Eye
+ * cluster ≈ (30%, 61%)); on another render the shimmer still reads as a
+ * horizon/sky light and the pool as generic wet-ground spill. The photo-free
+ * dark-stage card uses plain <StudioRimLight> instead. */
+function StudioRimRender() {
+  return (
+    <>
+      <StudioRimLight />
+      <ImageSpace>
+        {/* Slate-blue shimmer gliding along the sea horizon */}
+        <div className="absolute inset-x-0 overflow-hidden" style={{ top: "17%", height: "12%" }}>
+          <div
+            className="persona-anim persona-pan absolute inset-y-0 left-0 w-1/2"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent, rgba(140,170,215,0.14) 40%, rgba(185,205,235,0.22) 50%, rgba(140,170,215,0.14) 60%, transparent)",
+              maskImage: "linear-gradient(180deg, transparent, #000 45%, #000 55%, transparent)",
+              WebkitMaskImage: "linear-gradient(180deg, transparent, #000 45%, #000 55%, transparent)",
+              filter: "blur(6px)",
+              ...timing(20, 6),
+            }}
+          />
+        </div>
+        {/* Jewel Eye LED glow on the lens */}
+        <div
+          className="persona-anim persona-breathe"
+          style={at(30, 61, 7, {
+            aspectRatio: "2 / 1",
+            background: "radial-gradient(ellipse at center, rgba(235,244,255,0.30), rgba(190,215,255,0.08) 50%, transparent 72%)",
+            filter: "blur(3px)",
+            ...timing(6, 1),
+          })}
+        />
+        {/* Its reflection smeared down the wet asphalt ahead of the bumper */}
+        <div
+          className="persona-anim persona-breathe"
+          style={at(29, 84, 14, {
+            aspectRatio: "1 / 1.4",
+            background:
+              "radial-gradient(ellipse 45% 50% at 50% 50%, rgba(225,238,255,0.17), rgba(170,195,235,0.06) 55%, transparent 75%), linear-gradient(90deg, transparent 44%, rgba(230,240,255,0.10) 50%, transparent 56%)",
+            filter: "blur(6px)",
+            ...timing(8, 3),
+          })}
+        />
+      </ImageSpace>
+    </>
+  );
+}
+
 /** Image-space layer (see module comment). */
 function ImageSpace({ children, blend = true }: { children: ReactNode; blend?: boolean }) {
   return (
@@ -369,7 +421,9 @@ function HighlandMist() {
   );
 }
 
-/** The ambient atmosphere for one Studio View render. */
+/** The ambient atmosphere layered over one Studio View render (only mounted
+ * on top of an actual render or the GLA plates; the no-render fallback card
+ * draws its own plain rim light). */
 export function VehicleStageArt({ effect }: { effect: PersonaEffect }) {
   switch (effect) {
     case "gla-rain":
@@ -384,6 +438,6 @@ export function VehicleStageArt({ effect }: { effect: PersonaEffect }) {
       return <HighlandMist />;
     case "studio-rim":
     default:
-      return <StudioRimLight />;
+      return <StudioRimRender />;
   }
 }

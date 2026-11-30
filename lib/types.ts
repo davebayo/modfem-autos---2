@@ -67,13 +67,19 @@ export interface Shipment {
 }
 
 /** Per-vehicle Studio View atmosphere (components/VehicleStageArt.tsx). */
-export type PersonaEffect =
-  | "gla-rain"
-  | "canyon-sun"
-  | "bridge-bokeh"
-  | "boulevard-streaks"
-  | "highland-mist"
-  | "studio-rim";
+export const PERSONA_EFFECTS = [
+  "studio-rim",
+  "gla-rain",
+  "canyon-sun",
+  "bridge-bokeh",
+  "boulevard-streaks",
+  "highland-mist",
+] as const;
+export type PersonaEffect = (typeof PERSONA_EFFECTS)[number];
+
+export function isPersonaEffect(value: unknown): value is PersonaEffect {
+  return typeof value === "string" && (PERSONA_EFFECTS as readonly string[]).includes(value);
+}
 
 export interface Vehicle {
   id: string;

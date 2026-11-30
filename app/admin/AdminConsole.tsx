@@ -29,6 +29,8 @@ import {
 import {
   ArrivalPort,
   MilestoneCode,
+  PERSONA_EFFECTS,
+  PersonaEffect,
   ShippingMethod,
   SourcingRequest,
   SourcingRequestStatus,
@@ -257,6 +259,7 @@ interface VehicleFormState {
   imageUrl: string;
   heroRenderUrl: string;
   photoUrls: string;
+  personaEffect: PersonaEffect;
 }
 
 const DEFAULT_FORM_YEAR = 2026;
@@ -265,6 +268,7 @@ function mediaFormFromVehicle(vehicle: Vehicle | undefined) {
   return {
     heroRenderUrl: vehicle?.heroRenderUrl ?? "",
     photoUrls: (vehicle?.photos ?? []).join("\n"),
+    personaEffect: (vehicle?.personaEffect ?? "studio-rim") as PersonaEffect,
   };
 }
 
@@ -284,6 +288,7 @@ function emptyVehicleForm(): VehicleFormState {
     imageUrl: IMAGE_PRESETS[0].url,
     heroRenderUrl: "",
     photoUrls: "",
+    personaEffect: "studio-rim",
   };
 }
 
@@ -372,13 +377,14 @@ export function AdminConsole() {
     const updated = updateVehicleMedia(selectedVehicle.id, {
       heroRenderUrl: mediaForm.heroRenderUrl.trim() || null,
       photos,
+      personaEffect: mediaForm.personaEffect,
     });
     if (!updated) return;
     const kept = updated.photos?.length ?? 0;
     const dropped = photos.length - kept;
     setMediaForm(mediaFormFromVehicle(updated));
     setMediaMessage(
-      `Hero media saved — ${updated.heroRenderUrl ? "studio visual set" : "no studio visual"}, ${kept} photo${kept === 1 ? "" : "s"}${dropped > 0 ? ` (${dropped} invalid URL${dropped === 1 ? "" : "s"} dropped — use /images/... or https://)` : ""}.`
+      `Hero media saved — ${updated.heroRenderUrl ? "studio visual set" : "no studio visual"}, ${updated.personaEffect ?? "studio-rim"} atmosphere,${kept} photo${kept === 1 ? "" : "s"}${dropped > 0 ? ` (${dropped} invalid URL${dropped === 1 ? "" : "s"} dropped — use /images/... or https://)` : ""}.`
     );
   }
 
@@ -544,6 +550,7 @@ export function AdminConsole() {
       thumbnailUrl: vehicleForm.imageUrl,
       heroRenderUrl: vehicleForm.heroRenderUrl.trim() || undefined,
       photos: parseUrlList(vehicleForm.photoUrls),
+      personaEffect: vehicleForm.personaEffect,
     });
 
     setVehicleForm({ ...emptyVehicleForm(), imageUrl: vehicleForm.imageUrl });
@@ -776,6 +783,12 @@ export function AdminConsole() {
                     value={mediaForm.heroRenderUrl}
                     onChange={(v) => setMediaForm((f) => ({ ...f, heroRenderUrl: v }))}
                     mono
+                  />
+                  <FieldSelect
+                    label="Studio View Atmosphere (persona effect)"
+                    value={mediaForm.personaEffect}
+                    onChange={(v) => setMediaForm((f) => ({ ...f, personaEffect: v as PersonaEffect }))}
+                    options={[...PERSONA_EFFECTS]}
                   />
                   <FieldTextarea
                     label="Actual Photo URLs — one per line (blank = gallery + front/rear images)"
@@ -1018,6 +1031,12 @@ export function AdminConsole() {
               value={vehicleForm.heroRenderUrl}
               onChange={(v) => setVehicleForm((f) => ({ ...f, heroRenderUrl: v }))}
               mono
+            />
+            <FieldSelect
+              label="Studio View Atmosphere (persona effect)"
+              value={vehicleForm.personaEffect}
+              onChange={(v) => setVehicleForm((f) => ({ ...f, personaEffect: v as PersonaEffect }))}
+              options={[...PERSONA_EFFECTS]}
             />
             <div className="sm:col-span-2">
               <FieldTextarea

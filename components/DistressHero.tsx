@@ -30,6 +30,7 @@ import { getVehiclePhotos } from "@/lib/vehicles";
 import { getHeroPlate, useAtmosphere } from "@/lib/use-atmosphere";
 import { CinematicAtmosphere, PlateLighting } from "@/components/CinematicAtmosphere";
 import { resolvePersonaEffect, VehicleStageArt } from "@/components/VehicleStageArt";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 import { LagosInspectionModal } from "@/components/LagosInspectionModal";
 import { ModfemLogoMark } from "@/components/ui/ModfemLogoMark";
 
@@ -272,7 +273,9 @@ export function DistressHero({
   ignitionComplete,
   overlayOpen = false,
 }: DistressHeroProps) {
-  const reducedMotion = useReducedMotion() ?? false;
+  // Hydration-safe: this value picks styles/motion props in render, so it
+  // must match the server's (motion-on) markup during hydration.
+  const reducedMotion = useHydratedReducedMotion();
   const { scrollY } = useScroll();
   const scrollScale = useTransform(scrollY, [0, 600], [1, 1.16]);
   const scrollYOffset = useTransform(scrollY, [0, 600], [0, 28]);

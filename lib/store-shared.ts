@@ -1,6 +1,8 @@
 import {
   ArrivalPort,
   DestinationPort,
+  isPersonaEffect,
+  PersonaEffect,
   Shipment,
   ShippingMethod,
   SourcingRequest,
@@ -144,12 +146,15 @@ export interface NewVehicleInput {
   thumbnailUrl: string;
   heroRenderUrl?: string;
   photos?: string[];
+  personaEffect?: PersonaEffect;
 }
 
 export interface VehicleMediaUpdate {
   /** null clears the render. */
   heroRenderUrl?: string | null;
   photos?: string[];
+  /** null resets to the default ("studio-rim"). */
+  personaEffect?: PersonaEffect | null;
 }
 
 /** Media URLs accepted from the admin console: site paths or https only —
@@ -281,7 +286,7 @@ export function applyAddVehicle(
   input: NewVehicleInput,
   recordId?: string
 ): { state: StoreState; record: VehicleRecord } {
-  const { heroRenderUrl, photos, ...rest } = input;
+  const { heroRenderUrl, photos, personaEffect, ...rest } = input;
   const cleanRender = heroRenderUrl && isAllowedMediaUrl(heroRenderUrl) ? heroRenderUrl.trim() : undefined;
   const cleanPhotos = sanitizeMediaUrls(photos);
   const record: VehicleRecord = {
@@ -290,6 +295,8 @@ export function applyAddVehicle(
     ...rest,
     ...(cleanRender ? { heroRenderUrl: cleanRender } : {}),
     ...(cleanPhotos && cleanPhotos.length > 0 ? { photos: cleanPhotos } : {}),
+    // Allowlisted: the action arrives over /api/store as untyped JSON.
+    ...(isPersonaEffect(personaEffect) ? { personaEffect } : {}),
   };
   return {
     state: { ...state, vehicles: [...state.vehicles, record] },
@@ -317,6 +324,10 @@ export function applyUpdateVehicleMedia(
     const clean = sanitizeMediaUrls(media.photos) ?? [];
     if (clean.length > 0) next.photos = clean;
     else delete next.photos;
+  }
+  if (media.personaEffect !== undefined) {
+    if (isPersonaEffect(media.personaEffect)) next.personaEffect = media.personaEffect;
+    else delete next.personaEffect;
   }
   const vehicles = [...state.vehicles];
   vehicles[index] = next;
