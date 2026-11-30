@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeroSlide } from "@/lib/hero-queue";
@@ -53,75 +54,85 @@ function BlurredBackdrop({ src }: { src: string }) {
   );
 }
 
+/** The studio fallback while a vehicle has no loadable render: a dark,
+ * photo-free editorial stage (raw lot photos are reserved for "Actual
+ * Photos") with the vehicle's name set large and a pointer to the toggle. */
+function DarkStageCard({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <div
+      className="absolute inset-0"
+      style={{
+        background:
+          "radial-gradient(ellipse 65% 55% at 50% 40%, #1b1f27 0%, #0f1116 55%, #0A0B0E 100%)",
+      }}
+    >
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 pb-10 text-center sm:gap-3 sm:pb-14 lg:left-[30%] lg:px-24 lg:pb-[17rem] lg:pt-24">
+        <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-emerald-400/80">
+          {vehicle.year} · {vehicle.make}
+        </p>
+        <p className="max-w-full break-words text-3xl font-medium tracking-tight text-white/90 sm:text-6xl lg:text-7xl">
+          {vehicle.model}
+        </p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
+          {vehicle.specs.engine} · {vehicle.specs.drivetrain}
+        </p>
+        <span className="mt-1 whitespace-nowrap rounded-full border border-white/12 bg-[#101216]/90 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 sm:mt-2">
+          Studio render in production<span className="hidden sm:inline"> · see Actual Photos</span>
+        </span>
+      </div>
+      {/* Floor line + cool rim light give the empty stage depth. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-[28%] h-px bg-gradient-to-r from-transparent via-white/12 to-transparent lg:left-[30%]"
+      />
+      <StudioRimLight />
+    </div>
+  );
+}
+
 /**
  * Default "Studio View" for every non-GLA vehicle (the GLA keeps its
- * day/dusk/night master plates). In order of preference:
- *  1. `heroRenderUrl` — an editorial visual, full-bleed, labelled as such;
- *  2. a full-resolution photo — full-bleed with studio rim light;
- *  3. a low-res flyer capture — framed sharp in front of a full-bleed
- *     blurred backdrop of itself, so the stage is filled edge-to-edge
- *     without ever stretching the capture.
+ * day/dusk/night master plates). Studio View never shows raw lot photos —
+ * those are reserved for "Actual Photos":
+ *  - `heroRenderUrl` (a dedicated editorial render under /images/hero/ or an
+ *    https URL) full-bleed, object-cover, labelled "Studio render";
+ *  - otherwise — or while/if that file fails to load — the photo-free
+ *    <DarkStageCard>. The card is always the base layer and the render fades
+ *    in only on a successful load, so a not-yet-delivered render file never
+ *    shows a broken image; dropping the file at its path makes it appear.
  */
 export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; priority: boolean }) {
   const label = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-
-  if (vehicle.heroRenderUrl && isAllowedMediaUrl(vehicle.heroRenderUrl)) {
-    return (
-      <div className="absolute inset-0 bg-[#0A0B0E]">
-        <Image
-          src={vehicle.heroRenderUrl}
-          alt={`${label} — studio visual`}
-          fill
-          priority={priority}
-          sizes="100vw"
-          unoptimized={isRemote(vehicle.heroRenderUrl)}
-          className="object-cover object-center"
-        />
-        <StageScrim />
-        <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/60 lg:right-24 lg:top-24">
-          Studio visual
-        </span>
-      </div>
-    );
-  }
-
-  if (vehicle.imageResolution !== "thumbnail") {
-    return (
-      <div className="absolute inset-0 bg-[#0A0B0E]">
-        <div className="absolute inset-0 lg:left-[30%]">
-          <Image
-            src={vehicle.frontImageUrl}
-            alt={label}
-            fill
-            priority={priority}
-            sizes="(min-width: 1024px) 70vw, 100vw"
-            unoptimized={isRemote(vehicle.frontImageUrl)}
-            className="object-cover object-center"
-          />
-          <StudioRimLight />
-        </div>
-        <StageScrim />
-      </div>
-    );
-  }
+  const renderUrl =
+    vehicle.heroRenderUrl && isAllowedMediaUrl(vehicle.heroRenderUrl) ? vehicle.heroRenderUrl : null;
+  const [renderState, setRenderState] = useState<"loading" | "loaded" | "failed">("loading");
 
   return (
-    <div className="absolute inset-0">
-      <BlurredBackdrop src={vehicle.thumbnailUrl} />
-      <div className="absolute inset-0 flex items-center justify-center px-6 pb-12 pt-6 lg:left-[30%] lg:px-24 lg:pb-[17rem] lg:pt-28">
-        <div className="relative aspect-[300/130] w-[min(88%,480px)] overflow-hidden rounded-2xl border border-white/12 bg-black shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)]">
+    <div className="absolute inset-0 bg-[#0A0B0E]">
+      <DarkStageCard vehicle={vehicle} />
+      {renderUrl && renderState !== "failed" && (
+        <div
+          className={`absolute inset-0 transition-opacity duration-500 ${
+            renderState === "loaded" ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <Image
-            src={vehicle.thumbnailUrl}
-            alt={label}
+            src={renderUrl}
+            alt={`${label} — studio render`}
             fill
             priority={priority}
-            sizes="480px"
-            unoptimized={isRemote(vehicle.thumbnailUrl)}
-            className="object-contain"
+            sizes="100vw"
+            unoptimized={isRemote(renderUrl)}
+            className="object-cover object-center"
+            onLoad={() => setRenderState("loaded")}
+            onError={() => setRenderState("failed")}
           />
+          <StageScrim />
+          <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/60 lg:right-24 lg:top-24">
+            Studio render
+          </span>
         </div>
-      </div>
-      <StudioRimLight />
+      )}
       <StageScrim />
     </div>
   );

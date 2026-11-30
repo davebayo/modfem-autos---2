@@ -580,7 +580,7 @@ export function DistressHero({
 
                 </>
               ) : (
-                <HeroStudioStage vehicle={vehicle} priority />
+                <HeroStudioStage key={vehicle.heroRenderUrl ?? "none"} vehicle={vehicle} priority />
               )}
             </motion.div>
           </AnimatePresence>
