@@ -11,6 +11,7 @@ import {
   useReducedMotion,
   useScroll,
   useTransform,
+  type MotionProps,
   type MotionStyle,
 } from "framer-motion";
 import {
@@ -27,7 +28,8 @@ import { useHeroCycle } from "@/lib/use-hero-cycle";
 import { HeroPhotoControls, HeroPhotosStage, HeroQueuePills, HeroStudioStage } from "@/components/HeroStage";
 import { SegmentedToggle } from "@/components/SegmentedToggle";
 import { getVehiclePhotos } from "@/lib/vehicles";
-import { getHeroPlate, useAtmosphere } from "@/lib/use-atmosphere";
+import { getHeroPlate, useAtmosphere, type AtmospherePreset, type HeroPlate } from "@/lib/use-atmosphere";
+import { GLA_PLATE_ORDER, GLA_PLATES } from "@/lib/gla-plates";
 import { CinematicAtmosphere, PlateLighting } from "@/components/CinematicAtmosphere";
 import { resolvePersonaEffect, VehicleStageArt } from "@/components/VehicleStageArt";
 import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
@@ -267,6 +269,131 @@ function RailButton({
   );
 }
 
+/** The GLA flagship's scenic stage: three pixel-registered master plates
+ * crossfading under the Lagos-time preset, plus the photo-anchored lighting.
+ * Load state lives here, so it resets whenever the stage remounts (each
+ * return to the GLA slide): the stage keeps showing the last loaded plate
+ * until the newly active one is ready (the clock-driven preset can flip
+ * day → night right after hydration), and the lighting (flares, rain,
+ * headlight optics) stays faded out until the plate under it has painted,
+ * so it never floats over an empty or half-painted frame. */
+function GlaPlateStage({
+  vehicle,
+  preset,
+  arrivalKey,
+  arrivalMotion,
+  scrollStyle,
+}: {
+  vehicle: Vehicle;
+  preset: AtmospherePreset;
+  arrivalKey: number;
+  arrivalMotion: MotionProps;
+  scrollStyle: MotionStyle | undefined;
+}) {
+  const activePlate = getHeroPlate(preset);
+  const [loadedPlates, setLoadedPlates] = useState<ReadonlySet<HeroPlate>>(() => new Set());
+  const markPlateLoaded = (plate: HeroPlate) =>
+    setLoadedPlates((prev) => (prev.has(plate) ? prev : new Set(prev).add(plate)));
+  const platesReady = loadedPlates.has(activePlate);
+  const shownPlate: HeroPlate = platesReady
+    ? activePlate
+    : (GLA_PLATE_ORDER.find((plate) => loadedPlates.has(plate)) ?? activePlate);
+
+  return (
+    <>
+      {/* Ambient studio floor under the plates: what the first
+          milliseconds of a cold load show before even the inline
+          blur placeholder decodes — a soft lit-arena falloff, never
+          a flat black box with a hard edge. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_62%_42%,#2a2e36_0%,#16181d_55%,#0A0B0E_100%)]"
+      />
+      {/* Scenic stage background */}
+      <motion.div
+        className="absolute inset-0"
+        style={scrollStyle}
+      >
+        <motion.div
+          key={arrivalKey}
+          className="relative h-full w-full"
+          {...arrivalMotion}
+        >
+          {GLA_PLATE_ORDER.map((plate) => {
+            const isActive = plate === activePlate;
+            return (
+              <Image
+                key={plate}
+                src={GLA_PLATES[plate].src}
+                alt={`${vehicle.name} — scenic highway stage, ${GLA_PLATES[plate].label}`}
+                fill
+                unoptimized
+                // SSR always starts on the day preset, so the day
+                // plate is the one worth a <link rel="preload">.
+                preload={plate === "day"}
+                loading="eager"
+                fetchPriority={isActive ? "high" : "low"}
+                decoding={isActive ? "sync" : "async"}
+                placeholder="blur"
+                blurDataURL={GLA_PLATES[plate].blurDataURL}
+                onLoad={() => markPlateLoaded(plate)}
+                className="object-cover object-center transition-opacity duration-1000 ease-out"
+                style={{ opacity: shownPlate === plate ? 1 : 0 }}
+              />
+            );
+          })}
+        </motion.div>
+      </motion.div>
+
+      {/* Text-legibility scrim darkens the base plate only — the cinematic
+          lighting layer below renders on top of it, so each profile's bloom/
+          rim-light/beam-cone reads at full intended contrast instead of
+          being crushed under the scrim. */}
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
+
+      {/* Lighting waits for the active plate's full image, then
+          fades in. The art wrapper carries mix-blend-screen itself:
+          an opacity fade isolates its children, so their own screen
+          blend would otherwise only reach this wrapper mid-fade. */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out ${
+          platesReady ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <CinematicAtmosphere preset={preset} />
+      </div>
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 mix-blend-screen transition-opacity duration-700 ease-out ${
+          platesReady ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <VehicleStageArt effect={resolvePersonaEffect(vehicle)} />
+      </div>
+
+      {/* Photo-anchored lighting (headlight optics, DRLs, village lights).
+          Mirrors the photo's two motion wrappers with identical props so
+          it tracks the arrival + scroll zoom exactly, and sits above the
+          scrim so the light reads at full strength. mix-blend-screen is
+          on this outermost wrapper because the motion transforms create
+          stacking contexts — a blend mode set any deeper would only blend
+          within that isolated group, never with the photo. */}
+      <motion.div
+        className={`pointer-events-none absolute inset-0 mix-blend-screen transition-opacity duration-700 ease-out ${
+          platesReady ? "opacity-100" : "opacity-0"
+        }`}
+        style={scrollStyle}
+      >
+        <motion.div key={arrivalKey} className="relative h-full w-full" {...arrivalMotion}>
+          <PlateLighting preset={preset} />
+        </motion.div>
+      </motion.div>
+
+    </>
+  );
+}
+
 export function DistressHero({
   vehicles,
   onOpenLandedCostDrawer,
@@ -357,10 +484,6 @@ export function DistressHero({
     animate: reducedMotion ? { scale: 1, x: "0%", y: "0%", rotate: 0 } : arrivalState,
     transition: { duration: 1.6, ease: [0.16, 1, 0.3, 1] as const },
   };
-
-  // Three pixel-registered master plates crossfade under the preset —
-  // getHeroPlate is the single source of truth shared with CinematicAtmosphere.
-  const activePlate = getHeroPlate(atmosphere.preset);
 
   return (
     <section
@@ -516,74 +639,16 @@ export function DistressHero({
               {viewMode === "photos" ? (
                 <HeroPhotosStage vehicle={vehicle} index={photoIndex} />
               ) : slide.mode === "plates" ? (
-                <>
-                  {/* Scenic stage background */}
-                  <motion.div
-                    className="absolute inset-0"
-                    style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
-                  >
-                    <motion.div
-                      key={arrivalKey}
-                      className="relative h-full w-full"
-                      {...arrivalMotion}
-                    >
-                      <Image
-                        src="/images/hero/gla-day.webp"
-                        alt={`${vehicle.name} — scenic highway stage, daylight`}
-                        fill
-                        priority
-                        quality={95}
-                        sizes="100vw"
-                        className="object-cover object-center transition-opacity duration-1000 ease-out"
-                        style={{ opacity: activePlate === "day" ? 1 : 0 }}
-                      />
-                      <Image
-                        src="/images/hero/gla-dusk.webp"
-                        alt={`${vehicle.name} — scenic highway stage, dusk`}
-                        fill
-                        quality={95}
-                        sizes="100vw"
-                        className="object-cover object-center transition-opacity duration-1000 ease-out"
-                        style={{ opacity: activePlate === "dusk" ? 1 : 0 }}
-                      />
-                      <Image
-                        src="/images/hero/gla-night.webp"
-                        alt={`${vehicle.name} — scenic highway stage, night`}
-                        fill
-                        quality={95}
-                        sizes="100vw"
-                        className="object-cover object-center transition-opacity duration-1000 ease-out"
-                        style={{ opacity: activePlate === "night" ? 1 : 0 }}
-                      />
-                    </motion.div>
-                  </motion.div>
-
-                  {/* Text-legibility scrim darkens the base plate only — the cinematic
-                      lighting layer below renders on top of it, so each profile's bloom/
-                      rim-light/beam-cone reads at full intended contrast instead of
-                      being crushed under the scrim. */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/30" />
-
-                  <CinematicAtmosphere preset={atmosphere.preset} />
-                  <VehicleStageArt effect={resolvePersonaEffect(vehicle)} />
-
-                  {/* Photo-anchored lighting (headlight optics, DRLs, village lights).
-                      Mirrors the photo's two motion wrappers with identical props so
-                      it tracks the arrival + scroll zoom exactly, and sits above the
-                      scrim so the light reads at full strength. mix-blend-screen is
-                      on this outermost wrapper because the motion transforms create
-                      stacking contexts — a blend mode set any deeper would only blend
-                      within that isolated group, never with the photo. */}
-                  <motion.div
-                    className="pointer-events-none absolute inset-0 mix-blend-screen"
-                    style={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
-                  >
-                    <motion.div key={arrivalKey} className="relative h-full w-full" {...arrivalMotion}>
-                      <PlateLighting preset={atmosphere.preset} />
-                    </motion.div>
-                  </motion.div>
-
-                </>
+                <GlaPlateStage
+                  // Replaying the drive-in remounts the plate <img>s, so
+                  // their load tracking starts over with them.
+                  key={arrivalKey}
+                  vehicle={vehicle}
+                  preset={atmosphere.preset}
+                  arrivalKey={arrivalKey}
+                  arrivalMotion={arrivalMotion}
+                  scrollStyle={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
+                />
               ) : (
                 <HeroStudioStage key={vehicle.heroRenderUrl ?? "none"} vehicle={vehicle} priority />
               )}

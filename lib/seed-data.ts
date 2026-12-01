@@ -87,7 +87,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     ],
     // Studio View render — the GLA's own dusk master plate. (As the hero
     // flagship it shows all three day/dusk/night plates + headlight optics.)
-    heroRenderUrl: "/images/hero/gla-dusk.webp",
+    heroRenderUrl: "/images/hero/gla-dusk-plate.jpg",
     personaEffect: "gla-rain",
     // Real Lagos lot photos for the hero's "Actual Photos" view (the studio
     // view uses the day/dusk/night master plates in public/images/hero/).
@@ -510,6 +510,10 @@ const RETIRED_HERO_RENDER_PATHS = new Set([
   "/images/hero/acura-mdx.webp",
   // Misty highland render, replaced by the daylight meadow render.
   "/images/hero/toyota-venza-persona.jpg",
+  // 1.3MB unoptimized GLA plates, replaced by 2400px progressive JPEGs.
+  "/images/hero/gla-day.webp",
+  "/images/hero/gla-dusk.webp",
+  "/images/hero/gla-night.webp",
 ]);
 
 const SEED_VEHICLE_MEDIA = new Map(SEED_VEHICLES.map((v) => [v.id, v]));

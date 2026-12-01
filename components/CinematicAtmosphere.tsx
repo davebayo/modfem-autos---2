@@ -7,8 +7,10 @@ const TRANSITION = "transition-opacity duration-1000 ease-out";
 // Plate geometry
 // ---------------------------------------------------------------------------
 
-/** Intrinsic size of the three pixel-registered hero plates
- * (public/images/hero/gla-{day,dusk,night}.webp). */
+/** Frame of the three pixel-registered hero plates
+ * (public/images/hero/gla-{day,dusk,night}-plate.jpg). The files ship at
+ * 2400×1340, the same aspect as this 2752×1536 master frame; only the ratio
+ * matters to the image-space geometry. */
 const PLATE_W = 2752;
 const PLATE_H = 1536;
 
