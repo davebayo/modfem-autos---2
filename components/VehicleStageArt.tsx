@@ -421,6 +421,84 @@ function HighlandMist() {
   );
 }
 
+// ---------------------------------------------------------------------------
+// meadow-breeze — Venza, daylight meadow pavilion. Key light from the upper
+// right (no sun disk in frame); sky band y ≈ 0–40%, car x ≈ 32–65% /
+// y ≈ 35–66%, foreground grass y ≈ 66–100%.
+// ---------------------------------------------------------------------------
+
+const CLOUD_SHIMMERS = [
+  { x: 40, y: 9, w: 70, h: 10, d: 44, delay: 8 },
+  { x: 70, y: 22, w: 60, h: 9, d: 52, delay: 24 },
+];
+// Kept in the lit grass band (y ≈ 66–80%): lower down, the stage's bottom
+// legibility scrim darkens the grass and glints read as grey specks.
+const GRASS_GLINTS = [
+  { x: 8, y: 74, s: 0.8 },
+  { x: 18, y: 79, s: 0.6 },
+  { x: 27, y: 70, s: 0.55 },
+  { x: 38, y: 77, s: 0.7 },
+  { x: 62, y: 79, s: 0.65 },
+  { x: 71, y: 69, s: 0.55 },
+  { x: 82, y: 76, s: 0.8 },
+  { x: 93, y: 71, s: 0.6 },
+];
+
+function MeadowBreeze() {
+  return (
+    <ImageSpace>
+      {/* Soft daylight glow from the upper right, just out of frame */}
+      <div
+        className="persona-anim persona-breathe"
+        style={at(88, -4, 60, {
+          aspectRatio: "1",
+          background:
+            "radial-gradient(circle, rgba(255,246,220,0.30) 0%, rgba(255,236,200,0.10) 35%, transparent 62%)",
+          ...timing(10, 3),
+        })}
+      />
+      {/* High-altitude cloud shimmer drifting slowly across the sky */}
+      {CLOUD_SHIMMERS.map((c, i) => (
+        <div
+          key={i}
+          className="persona-anim persona-mist"
+          style={at(c.x, c.y, c.w, {
+            height: `${c.h}%`,
+            background:
+              "radial-gradient(ellipse at center, rgba(255,255,255,0.16) 0%, rgba(235,244,255,0.06) 45%, transparent 70%)",
+            filter: "blur(10px)",
+            ...timing(c.d, c.delay),
+          })}
+        />
+      ))}
+      {/* Sunlit sheen across the hood */}
+      <div
+        className="persona-anim persona-breathe"
+        style={at(51, 47, 14, {
+          aspectRatio: "3 / 1",
+          background: "radial-gradient(ellipse at center, rgba(255,244,215,0.16), transparent 70%)",
+          filter: "blur(4px)",
+          ...timing(7, 2),
+        })}
+      />
+      {/* Warm glints catching the foreground grass, out of phase */}
+      {GRASS_GLINTS.map((g, i) => (
+        <div
+          key={i}
+          className="persona-anim persona-twinkle"
+          style={at(g.x, g.y, g.s, {
+            aspectRatio: "1",
+            borderRadius: "9999px",
+            background: "radial-gradient(circle, rgba(255,246,210,0.7) 0%, rgba(255,230,170,0.2) 45%, transparent 72%)",
+            filter: "blur(0.6px)",
+            ...timing(3.5 + (i % 4) * 0.9, i * 0.8),
+          })}
+        />
+      ))}
+    </ImageSpace>
+  );
+}
+
 /** The ambient atmosphere layered over one Studio View render (only mounted
  * on top of an actual render or the GLA plates; the no-render fallback card
  * draws its own plain rim light). */
@@ -436,6 +514,8 @@ export function VehicleStageArt({ effect }: { effect: PersonaEffect }) {
       return <BoulevardStreaks />;
     case "highland-mist":
       return <HighlandMist />;
+    case "meadow-breeze":
+      return <MeadowBreeze />;
     case "studio-rim":
     default:
       return <StudioRimRender />;

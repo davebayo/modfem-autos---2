@@ -74,6 +74,7 @@ export const PERSONA_EFFECTS = [
   "bridge-bokeh",
   "boulevard-streaks",
   "highland-mist",
+  "meadow-breeze",
 ] as const;
 export type PersonaEffect = (typeof PERSONA_EFFECTS)[number];
 

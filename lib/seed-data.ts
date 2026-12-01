@@ -220,8 +220,8 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     // Dedicated Studio View persona render (full-bleed, with its matching
     // personaEffect atmosphere); raw lot photos stay in "Actual Photos" via
     // photos[] below.
-    heroRenderUrl: "/images/hero/toyota-venza-persona.jpg",
-    personaEffect: "highland-mist",
+    heroRenderUrl: "/images/hero/toyota-venza-persona-meadow.jpg",
+    personaEffect: "meadow-breeze",
     photos: ["/images/cars/toyota-venza.webp"],
     frontImageUrl: "/images/cars/toyota-venza.webp",
     rearImageUrl: "/images/cars/toyota-venza.webp",
@@ -498,21 +498,26 @@ export function cloneSeed(): StoreState {
 /** Studio View render paths seed vehicles used to point at before their
  * persona renders shipped. None of these files exist; a persisted record
  * (browser cache, JSON store, DB row) still carrying one would 404 and drop
- * Studio View to the fallback card. Add a path here whenever a seed render
- * is renamed or replaced. */
+ * Studio View to the fallback card — or, for a file replaced in place,
+ * keep showing the OLD image from the image optimizer / CDN / browser caches,
+ * which key on the URL. So: never overwrite a render under the same name —
+ * ship it under a new filename and add the old path here. */
 const RETIRED_HERO_RENDER_PATHS = new Set([
   "/images/hero/kia-sportage.webp",
   "/images/hero/toyota-camry-se.webp",
   "/images/hero/lexus-rx350.webp",
   "/images/hero/toyota-venza.webp",
   "/images/hero/acura-mdx.webp",
+  // Misty highland render, replaced by the daylight meadow render.
+  "/images/hero/toyota-venza-persona.jpg",
 ]);
 
 const SEED_VEHICLE_MEDIA = new Map(SEED_VEHICLES.map((v) => [v.id, v]));
 
 /**
  * Brings a persisted seed vehicle's hero media up to date with this deploy:
- *  - a retired render path → the current seed render;
+ *  - a retired render path → the current seed render AND its effect (the
+ *    atmosphere belongs to the render it was designed for);
  *  - a record with no `personaEffect` predates the persona feature (the admin
  *    Hero Media editor always saves one), so any missing render/photos/effect
  *    is backfilled from the seed. A deliberate admin "clear render" carries a
@@ -528,7 +533,7 @@ export function healSeedVehicleMedia(vehicle: VehicleRecord): VehicleRecord {
   const heroRenderUrl =
     retired || (predatesPersona && !vehicle.heroRenderUrl) ? seed.heroRenderUrl : vehicle.heroRenderUrl;
   const photos = predatesPersona && !vehicle.photos?.length ? seed.photos : vehicle.photos;
-  const personaEffect = predatesPersona ? seed.personaEffect : vehicle.personaEffect;
+  const personaEffect = predatesPersona || retired ? seed.personaEffect : vehicle.personaEffect;
   if (
     heroRenderUrl === vehicle.heroRenderUrl &&
     photos === vehicle.photos &&
