@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState, type TouchEvent } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -269,6 +269,9 @@ function RailButton({
   );
 }
 
+/** Longest the first-visit carousel hold waits on the flagship plate. */
+const FLAGSHIP_LOAD_HOLD_CAP_MS = 30_000;
+
 /** The GLA flagship's scenic stage: three pixel-registered master plates
  * crossfading under the Lagos-time preset, plus the photo-anchored lighting.
  * Load state lives here, so it resets whenever the stage remounts (each
@@ -283,18 +286,24 @@ function GlaPlateStage({
   arrivalKey,
   arrivalMotion,
   scrollStyle,
+  onActivePlateReady,
 }: {
   vehicle: Vehicle;
   preset: AtmospherePreset;
   arrivalKey: number;
   arrivalMotion: MotionProps;
   scrollStyle: MotionStyle | undefined;
+  /** Fires once the active plate has fully loaded (or failed for good). */
+  onActivePlateReady?: () => void;
 }) {
   const activePlate = getHeroPlate(preset);
   const [loadedPlates, setLoadedPlates] = useState<ReadonlySet<HeroPlate>>(() => new Set());
   const markPlateLoaded = (plate: HeroPlate) =>
     setLoadedPlates((prev) => (prev.has(plate) ? prev : new Set(prev).add(plate)));
   const platesReady = loadedPlates.has(activePlate);
+  useEffect(() => {
+    if (platesReady) onActivePlateReady?.();
+  }, [platesReady, onActivePlateReady]);
   const shownPlate: HeroPlate = platesReady
     ? activePlate
     : (GLA_PLATE_ORDER.find((plate) => loadedPlates.has(plate)) ?? activePlate);
@@ -337,6 +346,9 @@ function GlaPlateStage({
                 placeholder="blur"
                 blurDataURL={GLA_PLATES[plate].blurDataURL}
                 onLoad={() => markPlateLoaded(plate)}
+                // A plate that can't load must not hold the lighting or the
+                // carousel forever; the blur placeholder stays up instead.
+                onError={() => markPlateLoaded(plate)}
                 className="object-cover object-center transition-opacity duration-1000 ease-out"
                 style={{ opacity: shownPlate === plate ? 1 : 0 }}
               />
@@ -433,8 +445,21 @@ export function DistressHero({
   const viewMode = view.vehicleId === vehicle.id ? view.mode : "studio";
   const photoIndex = view.vehicleId === vehicle.id ? view.photo : 0;
   const photoCount = getVehiclePhotos(vehicle).length;
+  // On the first visit the carousel holds on the GLA flagship until its
+  // active plate has actually painted, so a slow connection still gets the
+  // full flagship hero before the countdown rotates to the next car. Once
+  // ready it stays ready (later returns are served from cache). The cap is a
+  // backstop against a stalled request pinning the carousel indefinitely.
+  const [flagshipStageReady, setFlagshipStageReady] = useState(false);
+  const markFlagshipStageReady = useCallback(() => setFlagshipStageReady(true), []);
+  useEffect(() => {
+    if (flagshipStageReady) return;
+    const cap = setTimeout(markFlagshipStageReady, FLAGSHIP_LOAD_HOLD_CAP_MS);
+    return () => clearTimeout(cap);
+  }, [flagshipStageReady, markFlagshipStageReady]);
+  const holdForFlagshipMedia = !flagshipStageReady && slide.mode === "plates" && viewMode === "studio";
   // Inspecting real photos holds auto-cycling for as long as it's open.
-  const cyclePaused = cycle.paused || viewMode === "photos";
+  const cyclePaused = cycle.paused || viewMode === "photos" || holdForFlagshipMedia;
   const copy = getHeroSlideCopy(slide, fx.rate);
   const flagshipIndex = slides.findIndex((s) => s.isFlagship);
   const flagship = flagshipIndex >= 0 ? slides[flagshipIndex].vehicle : null;
@@ -648,6 +673,7 @@ export function DistressHero({
                   arrivalKey={arrivalKey}
                   arrivalMotion={arrivalMotion}
                   scrollStyle={reducedMotion ? undefined : { scale: scrollScale, y: scrollYOffset }}
+                  onActivePlateReady={markFlagshipStageReady}
                 />
               ) : (
                 <HeroStudioStage key={vehicle.heroRenderUrl ?? "none"} vehicle={vehicle} priority />
