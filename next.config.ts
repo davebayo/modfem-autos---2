@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // runtime. Nothing here uses "use cache"/cacheLife/connection() — pages
   // hydrate client-side from /api/store — so the conventional renderer
   // loses nothing. Don't re-enable without verifying under `preview:cf`.
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     remotePatterns: [
       {
