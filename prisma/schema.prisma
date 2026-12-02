@@ -1,10 +1,10 @@
-// Modfem Autos canonical data model — PostgreSQL/Supabase-ready.
+// Modfem Autos canonical data model: PostgreSQL/Supabase-ready.
 //
 // This schema mirrors the domain types in lib/types.ts exactly, so the app
 // can move from the zero-config JSON file store (app/api/store/route.ts) to
 // a real Postgres database by: generating the Prisma Client, running
 // `prisma migrate dev`, and swapping the file-backed store for a
-// Prisma-backed one — no changes to the shared mutation logic in
+// Prisma-backed one: no changes to the shared mutation logic in
 // lib/store-shared.ts are required, since that logic already speaks in
 // terms of these same five entities.
 
@@ -12,7 +12,7 @@
 // in WASM and all I/O goes through a JS driver adapter (@prisma/adapter-pg,
 // wired up in lib/db.ts). The default native query-engine binary can't load
 // inside a Cloudflare Worker isolate, so this is required for the OpenNext
-// deploy — and works identically under Node for `next dev`/`next start`.
+// deploy, and works identically under Node for `next dev`/`next start`.
 generator client {
   provider   = "prisma-client-js"
   engineType = "client"
@@ -89,7 +89,7 @@ model Vehicle {
   location  String
   status    VehicleStatus @default(AVAILABLE)
 
-  // Specs (flattened — this is a value object, not a separate entity)
+  // Specs (flattened: this is a value object, not a separate entity)
   engine        String
   mileageKm     Int    @map("mileage_km")
   drivetrain    String
@@ -99,7 +99,7 @@ model Vehicle {
   rearImageUrl  String @map("rear_image_url")
   thumbnailUrl  String @map("thumbnail_url")
 
-  // Visual-truth / distress-sale fields — see lib/types.ts Vehicle for the
+  // Visual-truth / distress-sale fields: see lib/types.ts Vehicle for the
   // authoritative shape; inspectionGallery and verifiedSpecs are stored as
   // JSON since they're nested value objects with no independent identity.
   isSampleEstimate  Boolean? @map("is_sample_estimate")
@@ -172,7 +172,7 @@ model SourcingRequest {
   status    SourcingRequestStatus  @default(NEW)
   mode      SourcingRequestMode    @default(DIRECT_SOURCING)
 
-  // Buyer (value object — a sourcing request precedes any User account)
+  // Buyer (value object: a sourcing request precedes any User account)
   buyerName  String @map("buyer_name")
   buyerEmail String @map("buyer_email")
   buyerPhone String @map("buyer_phone")
@@ -184,7 +184,7 @@ model SourcingRequest {
   specTrimOrColor   String @map("spec_trim_or_color")
   specMaxMileageKm  Int    @map("spec_max_mileage_km")
 
-  // Swap vehicle (value object — only populated when mode = CAR_SWAP)
+  // Swap vehicle (value object: only populated when mode = CAR_SWAP)
   swapYear      Int?    @map("swap_year")
   swapMake      String? @map("swap_make")
   swapModel     String? @map("swap_model")

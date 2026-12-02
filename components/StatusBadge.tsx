@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { VehicleStatus } from "@/lib/types";
 import { formatVehicleStatus } from "@/lib/vehicles";
 
-/** Top-down chassis silhouette with illuminated emerald headlamps — used
+/** Top-down chassis silhouette with illuminated emerald headlamps: used
  * for the "available to source" / "delivered" states (the car is sourced,
  * sound, and accounted for). */
 function CarChassisStatusIcon() {
@@ -21,7 +21,7 @@ function CarChassisStatusIcon() {
   );
 }
 
-/** Navigation-reticle vector in a dashed radar ring — used for the
+/** Navigation-reticle vector in a dashed radar ring: used for the
  * "in transit" ocean-crossing state. */
 function NavigationReticleIcon() {
   return (
@@ -41,7 +41,7 @@ function NavigationReticleIcon() {
   );
 }
 
-/** Precision gauge dial with a needle — used for in-process states being
+/** Precision gauge dial with a needle: used for in-process states being
  * actively monitored (reserved pending pickup, clearing customs). */
 function GaugeDialStatusIcon() {
   return (
@@ -62,7 +62,7 @@ const STATUS_CONFIG: Record<VehicleStatus, { chamberClass: string; icon: () => R
   IN_TRANSIT: { chamberClass: "border-sky-400/30", icon: NavigationReticleIcon },
 };
 
-/** Flat-carbon automotive telemetry status capsule — a recessed instrument
+/** Flat-carbon automotive telemetry status capsule: a recessed instrument
  * bay (bespoke SVG icon, no plain dots) paired with a monospace readout,
  * replacing the old glass pill + animate-ping dot. */
 export function StatusBadge({ status }: { status: VehicleStatus }) {

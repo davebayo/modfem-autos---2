@@ -359,7 +359,7 @@ export default function RequestPage() {
   const whatsappUrl = confirmation
     ? getWhatsAppUrl(
         [
-          `Modfem Autos Sourcing Mandate — ${confirmation.id}`,
+          `Modfem Autos Sourcing Mandate: ${confirmation.id}`,
           `Mode: ${modeLabel(confirmation.mode)}`,
           `Buyer: ${confirmation.buyer.name} (${confirmation.buyer.phone})`,
           `Target Vehicle: ${confirmation.vehicleSpec.year} ${confirmation.vehicleSpec.make} ${confirmation.vehicleSpec.model}`,
@@ -371,7 +371,7 @@ export default function RequestPage() {
             : []),
           ...(confirmation.swapVehicle
             ? [
-                `Swap Vehicle: ${confirmation.swapVehicle.year} ${confirmation.swapVehicle.make} ${confirmation.swapVehicle.model} — ${confirmation.swapVehicle.condition}`,
+                `Swap Vehicle: ${confirmation.swapVehicle.year} ${confirmation.swapVehicle.make} ${confirmation.swapVehicle.model}, ${confirmation.swapVehicle.condition}`,
               ]
             : []),
           `All-In Budget: ${formatNGN(confirmation.financials.totalBudgetNGN)}`,
@@ -384,7 +384,7 @@ export default function RequestPage() {
   return (
     <div className="min-h-screen bg-[#0A0B0E] text-white">
       <TopNav
-        announcement="Custom Canadian Sourcing Concierge — Reverse Budget to Auction Bid"
+        announcement="Custom Canadian Sourcing Concierge · Reverse Budget to Auction Bid"
         onOpenMenu={() => setMenuOpen(true)}
       />
 
@@ -396,7 +396,7 @@ export default function RequestPage() {
           <span className="text-white/40">We source it from Ontario.</span>
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/60">
-          Tell us your total all-in Lagos budget and the vehicle you want — we
+          Tell us your total all-in Lagos budget and the vehicle you want, and we
           reverse the landed-cost formula to show exactly what you can bid in
           Canada, then dispatch a sourcing mandate straight to our auction desk.
         </p>
@@ -409,7 +409,7 @@ export default function RequestPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-6">
             <p className="font-mono text-[10px] uppercase tracking-widest text-white/40">
-              Step 1 &mdash; All-In Nigerian Budget &amp; Logistics
+              Step 1: All-In Nigerian Budget &amp; Logistics
             </p>
 
             <div>
@@ -526,7 +526,7 @@ export default function RequestPage() {
             </div>
 
             <p className="pt-4 font-mono text-[10px] uppercase tracking-widest text-white/40">
-              Step 2 &mdash; Target Vehicle Dossier &amp; Buyer Contact
+              Step 2: Target Vehicle Dossier &amp; Buyer Contact
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FieldInput
@@ -600,7 +600,7 @@ export default function RequestPage() {
             {mode === "CAR_SWAP" && (
               <>
                 <p className="pt-4 font-mono text-[10px] uppercase tracking-widest text-white/40">
-                  Step 3 &mdash; Vehicle You&apos;re Swapping / Upgrading From
+                  Step 3: Vehicle You&apos;re Swapping / Upgrading From
                 </p>
                 <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.05] p-4">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-400">

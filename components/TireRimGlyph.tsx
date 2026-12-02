@@ -6,7 +6,7 @@ import { motion, animate as animateMotionValue, useMotionValue } from "framer-mo
 interface TireRimGlyphProps {
   className?: string;
   /** If set, the wheel decelerates to the nearest upright 0deg stop this many
-   * ms after mount instead of spinning forever — used by the ignition
+   * ms after mount instead of spinning forever: used by the ignition
    * preloader so the wheel locks just before the curtain split. Omit for a
    * continuous spin (e.g. the route-loading facade, where duration is
    * unknown). */

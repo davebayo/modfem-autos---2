@@ -16,12 +16,12 @@ interface CustomSelectProps {
   "aria-label"?: string;
 }
 
-/** Enterprise-grade replacement for native `<select>` — Radix UI primitives
+/** Enterprise-grade replacement for native `<select>`: Radix UI primitives
  * handle ARIA listbox compliance, keyboard typeahead, focus-trapping and
  * viewport-collision flipping, styled to the Arena Aesthetic rather than a
  * glass popover: the trigger reuses the `.field` class verbatim (pixel-exact
  * match with every other form input on the site) and the popover is a solid
- * `bg-[#101216]` panel — no `backdrop-blur`, since CLAUDE.md's flat-carbon
+ * `bg-[#101216]` panel: no `backdrop-blur`, since CLAUDE.md's flat-carbon
  * rule only carves out glass for nav-link pills, not dropdowns. Radix only
  * accepts string option values; callers owning a non-string value (e.g. a
  * year) convert at the call site, same as native `<select>` always required. */

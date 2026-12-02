@@ -26,7 +26,7 @@ export async function GET(
     return NextResponse.json(
       {
         error:
-          "VIN must be exactly 17 characters (letters and digits only — no I, O, or Q).",
+          "VIN must be exactly 17 characters (letters and digits only; no I, O, or Q).",
       },
       { status: 400 }
     );
@@ -78,7 +78,7 @@ export async function GET(
     });
   } catch {
     return NextResponse.json(
-      { error: "VIN decode failed — try again or enter details manually." },
+      { error: "VIN decode failed. Try again or enter details manually." },
       { status: 502 }
     );
   }

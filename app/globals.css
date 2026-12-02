@@ -10,7 +10,7 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Arena carbon range slider — replaces the default browser track/thumb.
+/* Arena carbon range slider: replaces the default browser track/thumb.
    The emerald "active fill" up to the current value is painted via an
    inline background gradient set on the element itself (computed from the
    live value in JS, since neither track pseudo-element supports a native
@@ -64,7 +64,7 @@ body {
 }
 
 /* Every VIN, LOT number, price, FX rate and status ticker on the site uses
-   the font-mono utility — guarantee tabular digits everywhere it's used
+   the font-mono utility: guarantee tabular digits everywhere it's used
    rather than hunting down every individual numeric span. */
 .font-mono {
   font-variant-numeric: tabular-nums;
@@ -101,10 +101,10 @@ body {
 }
 
 /* ============================================================================
-   ARENA AESTHETIC — custom cockpit-furniture classes ported verbatim from
+   ARENA AESTHETIC: custom cockpit-furniture classes ported verbatim from
    reference-arena.html. Flat carbon surfaces (#101216/#0A0B0E), fine
    border-white/12 hairlines, and precision crosshair/pin/gear/stage-cell
-   accents — the site's current non-negotiable visual system (see CLAUDE.md).
+   accents: the site's current non-negotiable visual system (see CLAUDE.md).
    ========================================================================== */
 
 ::-webkit-scrollbar {
@@ -383,7 +383,7 @@ body {
   letter-spacing: 0.14em;
 }
 
-/* CustomSelect dropdown viewport — a thinner ambient scrollbar than the
+/* CustomSelect dropdown viewport: a thinner ambient scrollbar than the
    site-wide 9px bar, so the listbox never reads as a native OS widget. */
 .select-viewport {
   scrollbar-width: thin;
@@ -399,7 +399,7 @@ body {
   background: #3a414d;
 }
 
-/* Strip native OS number-input spinners globally — replaced per-input by
+/* Strip native OS number-input spinners globally: replaced per-input by
    bespoke dark -/+ steppers where needed, never the stark white browser
    default. */
 input[type="number"]::-webkit-inner-spin-button,

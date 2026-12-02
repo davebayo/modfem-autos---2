@@ -23,7 +23,7 @@ const RIGHT_LAMP = { xPct: 55.4, yPct: 50.6 }; // projector core, passenger-side
 // Centre of the lit asphalt in front of the bumper (the night plate's own
 // road reflection spans roughly x 40–62%, y 75–92%).
 const ROAD_POOL = { xPct: 50, yPct: 80 };
-// Representative village-rooftop light positions along the horizon band — an
+// Representative village-rooftop light positions along the horizon band: an
 // approximation (this overlay never samples the photo's pixels), spread
 // across the width while leaving the car itself clear.
 const VILLAGE_LIGHTS = [
@@ -97,7 +97,7 @@ export function CinematicAtmosphere({ preset }: { preset: AtmospherePreset }) {
 // Photo-anchored lighting
 // ---------------------------------------------------------------------------
 
-/** Night high-beam optics — three soft layers, no hard edges anywhere:
+/** Night high-beam optics: three soft layers, no hard edges anywhere:
  * 1. projector hotspots + faint anamorphic streaks pinned to each lens,
  * 2. blurred volumetric haze thrown forward/outward along the car's heading,
  * 3. a perspective-flattened light pool on the asphalt ahead of the bumper. */
@@ -109,7 +109,7 @@ function NightHeadlights() {
 
   return (
     <>
-      {/* Layer 3 — asphalt ground spill (drawn first, under the beams). */}
+      {/* Layer 3: asphalt ground spill (drawn first, under the beams). */}
       <div
         style={at(ROAD_POOL, 52, {
           height: "26%",
@@ -121,7 +121,7 @@ function NightHeadlights() {
         })}
       />
 
-      {/* Layer 2 — volumetric haze, anchored at each lens and swung forward
+      {/* Layer 2: volumetric haze, anchored at each lens and swung forward
           (left beam outward-left, right beam outward-right). */}
       {lamps.map(({ lamp, haze }) => (
         <div
@@ -142,7 +142,7 @@ function NightHeadlights() {
         />
       ))}
 
-      {/* Layer 1 — projector lens hotspots: a wide cool bloom, a tight
+      {/* Layer 1: projector lens hotspots, a wide cool bloom, a tight
           white-hot core, and a faint horizontal anamorphic streak. */}
       {lamps.map(({ lamp, core }) => (
         <div key={`lens-${lamp.xPct}`}>
@@ -221,8 +221,8 @@ function DuskRunningLights() {
  * `object-cover object-center` geometry exactly: the photo's aspect ratio,
  * scaled to cover the container (`max(100cqw, 100cqh × ratio)` via container
  * query units) and centred. A percentage inside that layer is therefore a
- * percentage of the photo at any viewport aspect — 4:3 phones and 16:10
- * desktops alike — so the beams never drift off the lenses on resize.
+ * percentage of the photo at any viewport aspect (4:3 phones and 16:10
+ * desktops alike), so the beams never drift off the lenses on resize.
  *
  * Mount it inside wrappers carrying the same transforms as the photo (scroll
  * zoom + arrival motion) so it tracks those too. The caller applies

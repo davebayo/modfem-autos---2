@@ -42,7 +42,7 @@ interface DistressHeroProps {
   vehicles: Vehicle[];
   onOpenLandedCostDrawer: (vehicleId: string) => void;
   ignitionComplete: boolean;
-  /** A page-level overlay (landed-cost drawer, nav drawer) is open — holds
+  /** A page-level overlay (landed-cost drawer, nav drawer) is open: holds
    * auto-advance. */
   overlayOpen?: boolean;
 }
@@ -62,7 +62,7 @@ function SpeedStreaks({ style, className = "" }: { style?: MotionStyle; classNam
   );
 }
 
-/** Redline tachometer dial for the distress capsule's left chamber — a
+/** Redline tachometer dial for the distress capsule's left chamber: a
  * 5-tick gauge ring with a crimson redline arc and a needle that sweeps up
  * into the red on mount. Uses a framer-motion MotionValue (not a raw CSS
  * keyframe) so the sweep eases from its live angle rather than restarting;
@@ -109,7 +109,7 @@ function TachometerDial() {
           />
         );
       })}
-      {/* Redline arc — upper-right quadrant */}
+      {/* Redline arc: upper-right quadrant */}
       <path d="M 12.6 4.14 A 6 6 0 0 1 13.2 11" fill="none" stroke="#F43F5E" strokeWidth="1.75" strokeLinecap="round" />
       <motion.line
         x1="8"
@@ -156,7 +156,7 @@ function ChassisGlyph() {
   );
 }
 
-/** Automotive VIN & chassis seal — the medallion inside the verification
+/** Automotive VIN & chassis seal: the medallion inside the verification
  * plaque's left circle. A segmented gauge ring frames a minimal headlamp
  * silhouette over a 6-bar VIN barcode, bisected by a laser-scan line with
  * a verification node, standing in for the stock shield-check icon. */
@@ -215,7 +215,7 @@ const HERO_NAV_ITEMS = [
   { key: "swap", href: "/request", label: "Car Upgrade & Swap" },
 ];
 
-/** Hero-only magnetic gliding nav pill — a deliberate, scoped exception to
+/** Hero-only magnetic gliding nav pill: a deliberate, scoped exception to
  * the Arena Aesthetic's flat-carbon rule (see CLAUDE.md "Primary Navigation
  * Exception"). A single shared `layoutId` span slides between whichever
  * link is hovered, snapping back to nothing (plain text) once the pointer
@@ -312,7 +312,7 @@ function GlaPlateStage({
     <>
       {/* Ambient studio floor under the plates: what the first
           milliseconds of a cold load show before even the inline
-          blur placeholder decodes — a soft lit-arena falloff, never
+          blur placeholder decodes: a soft lit-arena falloff, never
           a flat black box with a hard edge. */}
       <div
         aria-hidden
@@ -334,7 +334,7 @@ function GlaPlateStage({
               <Image
                 key={plate}
                 src={GLA_PLATES[plate].src}
-                alt={`${vehicle.name} — scenic highway stage, ${GLA_PLATES[plate].label}`}
+                alt={`${vehicle.name}, scenic highway stage, ${GLA_PLATES[plate].label}`}
                 fill
                 unoptimized
                 // SSR always starts on the day preset, so the day
@@ -357,7 +357,7 @@ function GlaPlateStage({
         </motion.div>
       </motion.div>
 
-      {/* Text-legibility scrim darkens the base plate only — the cinematic
+      {/* Text-legibility scrim darkens the base plate only: the cinematic
           lighting layer below renders on top of it, so each profile's bloom/
           rim-light/beam-cone reads at full intended contrast instead of
           being crushed under the scrim. */}
@@ -389,7 +389,7 @@ function GlaPlateStage({
           it tracks the arrival + scroll zoom exactly, and sits above the
           scrim so the light reads at full strength. mix-blend-screen is
           on this outermost wrapper because the motion transforms create
-          stacking contexts — a blend mode set any deeper would only blend
+          stacking contexts: a blend mode set any deeper would only blend
           within that isolated group, never with the photo. */}
       <motion.div
         className={`pointer-events-none absolute inset-0 mix-blend-screen transition-opacity duration-700 ease-out ${
@@ -521,7 +521,7 @@ export function DistressHero({
     >
       {/* Foreground content */}
       <div className="relative z-20 flex min-h-[100svh] w-full flex-col lg:flex-row">
-        {/* LEFT: Frosted glass architectural pillar — leaves the car and
+        {/* LEFT: frosted glass architectural pillar that leaves the car and
             highway on the right 70% completely unobstructed */}
         <div className="flex w-full min-w-0 flex-col justify-between overflow-visible border-r border-white/[0.14] bg-black/45 p-6 shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.12)] backdrop-blur-2xl sm:p-8 lg:min-h-screen lg:w-[30%] lg:p-12"
           onPointerEnter={(e) => e.pointerType === "mouse" && cycle.setHovered(true)}
@@ -529,7 +529,7 @@ export function DistressHero({
         >
           <Link
             href="/"
-            aria-label="Modfem Autos — Home"
+            aria-label="Modfem Autos home"
             className="hidden h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#101216] transition-colors lg:flex duration-200 hover:border-white/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0E]"
           >
             <ModfemLogoMark className="h-auto w-7 text-white" />
@@ -690,7 +690,7 @@ export function DistressHero({
           >
             <SpeedStreaks />
           </motion.div>
-          {/* Scroll-driven speed streaks — desktop only: on phones the stage
+          {/* Scroll-driven speed streaks, desktop only: on phones the stage
               sits at the top of the page, so any scroll would lay these hard
               lines over the persona render and its atmosphere. */}
           <SpeedStreaks
@@ -708,7 +708,7 @@ export function DistressHero({
           )}
           {/* Holds the backdrop box's space in the mobile flow. */}
           <div aria-hidden className="aspect-[4/3] w-full sm:aspect-[16/10] lg:hidden" />
-          {/* Top floating nav — desktop only; below lg the shared sticky
+          {/* Top floating nav: desktop only; below lg the shared sticky
               TopNav (rendered by app/page.tsx) takes over, and the global
               FloatingWhatsAppBar is the one WhatsApp shortcut. */}
           <div className="hidden items-center justify-between lg:flex">

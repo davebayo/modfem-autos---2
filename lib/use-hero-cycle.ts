@@ -30,7 +30,7 @@ export interface HeroCycle {
 /**
  * Weighted hero carousel state. Timing itself lives in CSS: each slide's
  * progress bar runs a keyframe animation for exactly that slide's dwell, and
- * pausing just sets `animation-play-state: paused` — so resume picks up the
+ * pausing just sets `animation-play-state: paused`, so resume picks up the
  * exact remaining time with no JS timer drift. This hook only tracks which
  * slide is active and why (if at all) cycling is paused.
  */

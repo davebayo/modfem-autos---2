@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 // Drives the `.serif`/`font-serif` typography on the alabaster editorial
-// spread (EditorialDealerSignoff) — matches reference-arena.html's
+// spread (EditorialDealerSignoff): matches reference-arena.html's
 // `.serif{font-family:'Instrument Serif',Georgia,serif}`.
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -24,7 +24,7 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
 });
 
-// A sleek, monoline, rounded-terminal geometric sans — used exclusively for
+// A sleek, monoline, rounded-terminal geometric sans: used exclusively for
 // the "MODFEM AUTOS" brand wordmark (header, preloader, nav drawer), via
 // the font-[family-name:var(--font-brand)] arbitrary utility at each usage.
 const comfortaa = Comfortaa({
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} ${comfortaa.variable} h-full antialiased`}
     >
       <body className="h-full overflow-x-clip bg-zinc-950">
-        {/* Ambient showroom rim-light — a fixed, subtle emerald glow behind
+        {/* Ambient showroom rim-light: a fixed, subtle emerald glow behind
             every page so cards and hero content read as sitting inside a
             lit studio rather than a flat dashboard background. */}
         <div

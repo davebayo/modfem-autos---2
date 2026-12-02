@@ -27,7 +27,7 @@ export const MILESTONE_SEQUENCE: MilestoneDefinition[] = [
   },
   {
     code: "ON_VESSEL_ATLANTIC",
-    title: "Loaded on Vessel — Trans-Atlantic Transit",
+    title: "Loaded on Vessel: Trans-Atlantic Transit",
     description:
       "Vessel has departed Canada, en route across the Atlantic to Lagos.",
   },
@@ -45,6 +45,6 @@ export const MILESTONE_SEQUENCE: MilestoneDefinition[] = [
   {
     code: "READY_FOR_DELIVERY",
     title: "Cleared & Ready for Lagos Handover",
-    description: "Cleared by customs — ready for buyer handover in Lagos.",
+    description: "Cleared by customs and ready for buyer handover in Lagos.",
   },
 ];

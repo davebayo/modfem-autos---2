@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 const TITLE = "Custom Sourcing Concierge";
 const FULL_TITLE = "Custom Sourcing Concierge | Modfem Autos";
 const DESCRIPTION =
-  "Tell us the car you want — Modfem sources it from Canada or the UK, inspects it, and quotes a transparent all-in landed cost to Lagos. Trade-in and swap options available.";
+  "Tell us the car you want. Modfem sources it from Canada or the UK, inspects it, and quotes a transparent all-in landed cost to Lagos. Trade-in and swap options available.";
 
 export const metadata: Metadata = {
   title: TITLE,

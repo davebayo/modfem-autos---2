@@ -32,7 +32,7 @@ function LedgerRow({ label, value, accent }: { label: string; value: string; acc
 }
 
 /** Interactive "Lagos Ground-Truth" dossier: the real, unedited inspection
- * photos plus the confirmed spec sheet — the evidence layer backing the
+ * photos plus the confirmed spec sheet: the evidence layer backing the
  * polished hero facade (see PRD.md's Dual-Layer Visual Truth strategy).
  * Portaled to `document.body` so it's never a descendant of `app/template.tsx`'s
  * animated wrapper (or any other transformed ancestor) and always positions
@@ -92,7 +92,7 @@ export function LagosInspectionModal({
 
             <div className="flex-1 overflow-y-auto overscroll-contain">
               <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.55fr_1fr]">
-                {/* LEFT — main photo + 6-up thumbnail switcher */}
+                {/* LEFT: main photo + 6-up thumbnail switcher */}
                 <div>
                   {active && (
                     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-zinc-900">
@@ -136,7 +136,7 @@ export function LagosInspectionModal({
                   )}
                 </div>
 
-                {/* RIGHT — Monroney spec ledger, CTAs anchored to the bottom */}
+                {/* RIGHT: Monroney spec ledger, CTAs anchored to the bottom */}
                 <div className="flex flex-col">
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-zinc-500">
@@ -157,7 +157,7 @@ export function LagosInspectionModal({
                         value={
                           vehicle.distressPriceNGN
                             ? `${formatNGN(vehicle.distressPriceNGN)} Flat`
-                            : "—"
+                            : "On request"
                         }
                         accent
                       />

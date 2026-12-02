@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { TireRimGlyph } from "@/components/TireRimGlyph";
 import { TelemetrySlash } from "@/components/ui/TelemetryEyebrow";
 
-/** App Router's automatic route-loading UI — shows the instant a navigation
+/** App Router's automatic route-loading UI: shows the instant a navigation
  * suspends on a route segment that isn't prefetched/cached yet. Styled as a
  * compact automotive HUD facade rather than a generic spinner, in the
  * Arena Aesthetic (flat #0A0B0E, emerald accent, tabular JetBrains Mono). */

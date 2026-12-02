@@ -10,7 +10,7 @@ interface WhatsAppCTAProps {
 }
 
 /** Primary emerald WhatsApp dispatch link, prefilled with the vehicle name
- * and landed price — stops click-through to any parent card handler. */
+ * and landed price: stops click-through to any parent card handler. */
 export function WhatsAppCTA({
   vehicleName,
   landedLabel,

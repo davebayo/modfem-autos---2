@@ -1,4 +1,4 @@
-// Server-only admin session helpers — never import this from a "use client"
+// Server-only admin session helpers: never import this from a "use client"
 // file, since ADMIN_SECRET must never reach the browser bundle. Both the
 // login API route and middleware.ts (Edge runtime) call into this module, so
 // it sticks to Web Crypto (crypto.subtle) rather than Node's crypto module.
@@ -33,7 +33,7 @@ export async function verifyAdminPasscode(passcode: string): Promise<boolean> {
   return timingSafeEqual(passcode, secret);
 }
 
-/** The session cookie's value is a deterministic hash of the server secret —
+/** The session cookie's value is a deterministic hash of the server secret:
  * stateless (no session store needed) since only the server can compute it,
  * and it never embeds the raw secret itself. */
 export async function createAdminSessionToken(): Promise<string | null> {

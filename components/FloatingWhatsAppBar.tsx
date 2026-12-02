@@ -38,7 +38,7 @@ function isHeroInView(): boolean {
   return hero.getBoundingClientRect().bottom > window.innerHeight * 0.35;
 }
 
-/** The site's ONE floating WhatsApp button — hidden on /admin, which is the
+/** The site's ONE floating WhatsApp button: hidden on /admin, which is the
  * dealer's internal console, not a buyer-facing surface. Also held back while
  * the home hero is on screen: the hero carries its own WhatsApp triggers
  * (the desktop nav icon and the Claim button), so this FAB would otherwise

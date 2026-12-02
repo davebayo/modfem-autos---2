@@ -48,7 +48,7 @@ export function getWhatsAppUrl(message: string): string {
 
 /**
  * Builds a wa.me deep link prefilled with a vehicle-specific availability
- * inquiry — the primary CTA on vehicle cards and the landed-cost drawer.
+ * inquiry: the primary CTA on vehicle cards and the landed-cost drawer.
  */
 export function getVehicleInquiryUrl(
   vehicleName: string,

@@ -1,8 +1,8 @@
-/** Official "MA" monoline ribbon emblem — exact, pre-computed G1
+/** Official "MA" monoline ribbon emblem: exact, pre-computed G1
  * tangent-continuous cubic Bezier geometry (do not recalculate the
  * coordinates). Single source of truth shared by components/ui/ModfemLogoMark.tsx
  * and every generated icon/OG-image route (app/icon.svg mirrors this literally,
- * since a static SVG file can't import a TS module — keep it byte-identical
+ * since a static SVG file can't import a TS module: keep it byte-identical
  * by hand if these ever change). */
 export const MA_MARK_VIEWBOX = "0 0 116 68";
 

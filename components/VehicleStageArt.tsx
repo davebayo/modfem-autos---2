@@ -133,7 +133,7 @@ const timing = (duration: number, delay: number): CSSProperties => ({
 });
 
 // ---------------------------------------------------------------------------
-// gla-rain — fine rain streaks over the flagship's rain-swept plates (its
+// gla-rain: fine rain streaks over the flagship's rain-swept plates (its
 // headlight haze / asphalt spill comes from <PlateLighting>).
 // ---------------------------------------------------------------------------
 
@@ -175,7 +175,7 @@ function GlaRain() {
 }
 
 // ---------------------------------------------------------------------------
-// canyon-sun — Kia Sportage, golden canyon. Sun core at (27%, 8%).
+// canyon-sun: Kia Sportage, golden canyon. Sun core at (27%, 8%).
 // ---------------------------------------------------------------------------
 
 const SUN = { x: 27, y: 8 };
@@ -243,7 +243,7 @@ function CanyonSun() {
 }
 
 // ---------------------------------------------------------------------------
-// bridge-bokeh — Lexus RX, midnight bridge. Skyline/horizon band y ≈ 31–37%.
+// bridge-bokeh: Lexus RX, midnight bridge. Skyline/horizon band y ≈ 31–37%.
 // ---------------------------------------------------------------------------
 
 const SKYLINE_BOKEH = [
@@ -323,7 +323,7 @@ function BridgeBokeh() {
 }
 
 // ---------------------------------------------------------------------------
-// boulevard-streaks — Camry SE, urban night. Lamps at (47,21), (82,16), (88,23).
+// boulevard-streaks: Camry SE, urban night. Lamps at (47,21), (82,16), (88,23).
 // ---------------------------------------------------------------------------
 
 const STREETLAMPS = [
@@ -390,7 +390,7 @@ function BoulevardStreaks() {
 }
 
 // ---------------------------------------------------------------------------
-// highland-mist — Venza, highland plateau. Fog banks across the lower
+// highland-mist: Venza, highland plateau. Fog banks across the lower
 // foreground and the mid valley; drawn with normal blending (fog occludes).
 // ---------------------------------------------------------------------------
 
@@ -422,7 +422,7 @@ function HighlandMist() {
 }
 
 // ---------------------------------------------------------------------------
-// meadow-breeze — Venza, daylight meadow pavilion. Key light from the upper
+// meadow-breeze: Venza, daylight meadow pavilion. Key light from the upper
 // right (no sun disk in frame); sky band y ≈ 0–40%, car x ≈ 32–65% /
 // y ≈ 35–66%, foreground grass y ≈ 66–100%.
 // ---------------------------------------------------------------------------

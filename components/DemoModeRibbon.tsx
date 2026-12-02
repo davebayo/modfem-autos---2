@@ -12,11 +12,11 @@ const CHECKLIST = [
   "Verify/adjust the indicative CAD prices & mileage on the Lexus RX 350, Toyota Camry, Toyota Venza, and Acura MDX (the 2013 Kia Sportage and 2016 GLA250 are already locked at your real ₦11.5M and ₦19M prices).",
   "Confirm current clearing agent duty/shipping estimates used in the landed-cost calculator.",
   "Approve switching from Modfemtidings@yahoo.com to a custom domain email upon deployment.",
-  "Send original full-res phone photos for the Venza, RX 350, Camry & Acura — the current photos are cropped from a tiny flyer collage and look soft when enlarged.",
+  "Send original full-res phone photos for the Venza, RX 350, Camry & Acura. The current photos are cropped from a tiny flyer collage and look soft when enlarged.",
 ];
 
 /** Thin honesty banner across every buyer-facing page while the catalog
- * still mixes real sourced units with placeholder [Verify] estimates —
+ * still mixes real sourced units with placeholder [Verify] estimates:
  * expandable so Modfem can see exactly what's pending his sign-off. */
 export function DemoModeRibbon() {
   const pathname = usePathname();
@@ -28,7 +28,7 @@ export function DemoModeRibbon() {
       <div className="flex w-fit max-w-[94vw] flex-col items-center">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-amber-400/25 bg-amber-400/[0.08] px-4 py-2.5 sm:rounded-full sm:py-2 text-center font-mono text-[9px] uppercase tracking-widest text-amber-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-2xl">
           <span>
-            Operator Preview Mode — Items Marked [Verify] Use Sample Estimates
+            Operator Preview Mode: Items Marked [Verify] Use Sample Estimates
             Pending Modfem&apos;s Final Sign-Off
           </span>
           <button

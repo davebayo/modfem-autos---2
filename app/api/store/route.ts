@@ -22,7 +22,7 @@ const VALID_ACTIONS = new Set<StoreAction["action"]>([
   "replaceState",
 ]);
 
-/** Actions a buyer can trigger directly against their own data — booking a
+/** Actions a buyer can trigger directly against their own data: booking a
  * specific vehicle, submitting a sourcing mandate. Every other action
  * mutates shared dealer-side state (inventory, shipments, status, or a
  * wholesale state replace) and requires the admin passcode. */

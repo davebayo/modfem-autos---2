@@ -107,9 +107,9 @@ function DocumentVault({
 }
 
 const DEMO_CHIPS: { id: string; label: string }[] = [
-  { id: "mercedes-gla250-4matic", label: "Mercedes GLA 250 — Delivered" },
-  { id: "lexus-rx-350", label: "Lexus RX 350 — Clearing" },
-  { id: "toyota-venza", label: "Toyota Venza — Reserved" },
+  { id: "mercedes-gla250-4matic", label: "Mercedes GLA 250 · Delivered" },
+  { id: "lexus-rx-350", label: "Lexus RX 350 · Clearing" },
+  { id: "toyota-venza", label: "Toyota Venza · Reserved" },
 ];
 
 function maskEmail(email: string): string {
@@ -168,11 +168,11 @@ function VehicleDossier({ vehicle }: { vehicle: Vehicle }) {
           </div>
         ) : vehicle.ownerId ? (
           <p className="mt-2 text-sm text-white/45">
-            Reserved — buyer details withheld.
+            Reserved. Buyer details withheld.
           </p>
         ) : (
           <p className="mt-2 text-sm text-white/45">
-            Unassigned — available for purchase.
+            Unassigned. Available for purchase.
           </p>
         )}
       </div>
@@ -280,17 +280,17 @@ function ManifestCard({
       </p>
 
       <div className="mt-6 border-t border-white/10 pt-1">
-        <ManifestRow label="Vessel" value={shipment?.vesselName ?? "—"} mono={false} />
+        <ManifestRow label="Vessel" value={shipment?.vesselName ?? "Pending"} mono={false} />
         <ManifestRow
           label="Shipping Mode"
-          value={shipment?.shippingMethod ?? "—"}
+          value={shipment?.shippingMethod ?? "Pending"}
           mono={false}
         />
         <ManifestRow
           label="Departure Date"
-          value={shipment?.departureDate ?? "—"}
+          value={shipment?.departureDate ?? "Pending"}
         />
-        <ManifestRow label="ETA Lagos" value={shipment?.etaLagos ?? "—"} />
+        <ManifestRow label="ETA Lagos" value={shipment?.etaLagos ?? "Pending"} />
         <div className="flex items-baseline justify-between border-b border-white/10 py-3">
           <span className="text-xs text-white/45">Bill of Lading</span>
           <span
@@ -363,7 +363,7 @@ function describeStaleness(timestamp: string): string {
 }
 
 /** Automotive satellite/GPS transponder dial for the uplink module's radar
- * medallion — a dashed azimuth ring framing a sweep arc, crosshair ticks and
+ * medallion: a dashed azimuth ring framing a sweep arc, crosshair ticks and
  * a pulsing core, all tinted emerald when the last sync is fresh or amber
  * when it's gone stale. */
 function RadarTransponderDial({ stale }: { stale: boolean }) {
@@ -399,7 +399,7 @@ function RadarTransponderDial({ stale }: { stale: boolean }) {
   );
 }
 
-/** Camera-viewfinder / live-signal glyph for the concierge dispatch pill —
+/** Camera-viewfinder / live-signal glyph for the concierge dispatch pill:
  * four corner brackets framing a center lens ring, replacing the generic
  * speech-bubble icon. */
 function ViewfinderIcon({ className }: { className?: string }) {
@@ -466,7 +466,7 @@ function TelemetrySyncBox({ vehicle }: { vehicle: Vehicle }) {
                   })}
                 </>
               ) : (
-                "NO RECORD ON FILE — REQUEST A FRESH CAPTURE"
+                "NO RECORD ON FILE · REQUEST A FRESH CAPTURE"
               )}
             </p>
           </div>
@@ -509,7 +509,7 @@ function IndependentVerificationBox({ vehicle }: { vehicle: Vehicle }) {
         <h3 className="mt-2 text-lg font-bold">VREG Portal</h3>
         <p className="mt-2 text-[13.5px] leading-relaxed text-white/60">
           Confirm this VIN and its Nigerian customs duty status directly with
-          the Nigeria Customs Service vehicle registry — don&apos;t take our
+          the Nigeria Customs Service vehicle registry. Don&apos;t take our
           word for it.
         </p>
         <a
@@ -595,7 +595,7 @@ function TrackPageContent() {
   return (
     <div className="min-h-screen bg-[#0A0B0E] text-white">
       <TopNav
-        announcement="Trans-Atlantic VIN & Shipment Tracker — Live Milestone Feed"
+        announcement="Trans-Atlantic VIN & Shipment Tracker · Live Milestone Feed"
         onOpenMenu={() => setMenuOpen(true)}
       />
 
@@ -609,7 +609,7 @@ function TrackPageContent() {
           </div>
           <p className="max-w-sm font-mono text-[11px] leading-relaxed text-white/45">
             Telemetry is pushed from Ontario and the Lagos clearing desk. Independent
-            verification links sit below the progress bar — check us without us.
+            verification links sit below the progress bar. Check us without us.
           </p>
         </div>
 

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 const TITLE = "Track Your Shipment";
 const FULL_TITLE = "Track Your Shipment | Modfem Autos";
 const DESCRIPTION =
-  "Look up your VIN or booking reference for live milestone tracking — from Canadian export through Atlantic transit to customs clearing in Lagos.";
+  "Look up your VIN or booking reference for live milestone tracking, from Canadian export through Atlantic transit to customs clearing in Lagos.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -4,7 +4,7 @@ interface TelemetryEyebrowProps {
   variant?: "dark" | "light";
 }
 
-/** H-pattern mechanical shift-gate glyph for the eyebrow's category badge —
+/** H-pattern mechanical shift-gate glyph for the eyebrow's category badge:
  * two rails joined by a crossbar with a position dot, never raw text. */
 function ShiftGateIcon() {
   return (
@@ -21,7 +21,7 @@ function ShiftGateIcon() {
   );
 }
 
-/** Razor-sharp vector separator replacing a raw ASCII "//" — a hairline
+/** Razor-sharp vector separator replacing a raw ASCII "//": a hairline
  * flanked by a tiny rotated emerald diamond node. Exported standalone for
  * single-line inline readouts (e.g. "LOGGED // <timestamp>", "LOT //
  * {lot}") that don't warrant the full two-chamber capsule below. */
@@ -42,7 +42,7 @@ export function TelemetrySlash({ variant = "dark" }: { variant?: "dark" | "light
   );
 }
 
-/** Machined flat-carbon section eyebrow — a category badge (icon + label)
+/** Machined flat-carbon section eyebrow: a category badge (icon + label)
  * and a spec readout, joined by a vector divider instead of a raw "//".
  * Use `variant="light"` on alabaster surfaces (EditorialDealerSignoff). */
 export function TelemetryEyebrow({ category, spec, variant = "dark" }: TelemetryEyebrowProps) {

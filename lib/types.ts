@@ -103,12 +103,12 @@ export interface Vehicle {
    * figure confirmed against a real Modfem Autos flyer or WhatsApp status. */
   isSampleEstimate?: boolean;
   /** "full" = a real inspection-grade photo safe to stretch full-bleed.
-   * "thumbnail" = cropped from a tiny flyer collage cutout — too low-res to
+   * "thumbnail" = cropped from a tiny flyer collage cutout: too low-res to
    * stretch large, so the UI renders it in a small framed viewport instead.
    * Defaults to "full" when unset. */
   imageResolution?: "full" | "thumbnail";
-  /** True when this unit is a one-off local Lagos distress sale — already
-   * landed, duty-paid, and sitting for pickup — rather than a Canada-side
+  /** True when this unit is a one-off local Lagos distress sale (already
+   * landed, duty-paid, and sitting for pickup) rather than a Canada-side
    * sourcing listing. */
   isDistressSale?: boolean;
   /** The flat, locked landed price (NGN) quoted on the distress-sale flyer.
@@ -116,10 +116,10 @@ export interface Vehicle {
    * exact figure as the total instead of computing one from basePriceCAD. */
   distressPriceNGN?: number;
   /** Human-readable pickup/availability status, e.g. "AVAILABLE FOR PICK UP
-   * IN LAGOS" — distinct from the shipment-tracking VehicleStatus enum. */
+   * IN LAGOS": distinct from the shipment-tracking VehicleStatus enum. */
   locationStatus?: string;
   /** Real, unedited inspection photos backing the polished hero/stage
-   * imagery — the "Dual-Layer Visual Truth" evidence trail. */
+   * imagery: the "Dual-Layer Visual Truth" evidence trail. */
   inspectionGallery?: { url: string; label: string }[];
   /** Optional editorial hero visual (a dark-studio / blue-hour render or
    * graded photo) shown full-bleed as the hero's default "Studio View".

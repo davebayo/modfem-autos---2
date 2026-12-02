@@ -33,20 +33,20 @@ export const SEED_USERS: User[] = [
 
 export const SEED_VEHICLES: VehicleRecord[] = [
   {
-    // Real unit from Modfem's 2026-11-02 WhatsApp distress-sale flyer —
+    // Real unit from Modfem's 2026-11-02 WhatsApp distress-sale flyer:
     // already landed, duty-paid, and sitting in Lagos. The flyer quotes a
     // flat ₦19,000,000 pickup price directly (not a Canada-sourcing
     // estimate), so calculateLandedCost() returns distressPriceNGN exactly
     // via its isDistressSale branch rather than computing one from
-    // basePriceCAD — basePriceCAD below is only a back-solved reference
+    // basePriceCAD. basePriceCAD below is only a back-solved reference
     // figure so the itemized breakdown still reads as internally consistent.
     id: "mercedes-gla250-4matic",
-    vin: "WDCTG4GB0FJ123456", // TODO(UNCLE-VERIFY): Placeholder VIN — confirm real VIN
+    vin: "WDCTG4GB0FJ123456", // TODO(UNCLE-VERIFY): Placeholder VIN; confirm real VIN
     name: "2016 Mercedes-Benz GLA250 4MATIC",
     year: 2016,
     make: "Mercedes-Benz",
     model: "GLA250 4MATIC",
-    basePriceCAD: 9_470, // Back-solved reference only — see note above
+    basePriceCAD: 9_470, // Back-solved reference only: see note above
     location: "Lagos, Nigeria",
     locationStatus: "AVAILABLE FOR PICK UP IN LAGOS",
     status: "DELIVERED",
@@ -75,7 +75,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       ],
     },
     // Real, unedited Lagos inspection photos cropped from Modfem's
-    // 2026-11-02 distress-sale flyer — the "Dual-Layer Visual Truth"
+    // 2026-11-02 distress-sale flyer: the "Dual-Layer Visual Truth"
     // evidence layer backing the polished hero/stage imagery.
     inspectionGallery: [
       { url: "/images/cars/mercedes-gla-front.webp", label: "Front Three-Quarter View" },
@@ -85,7 +85,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
       { url: "/images/cars/gla/gla-rear-cabin.webp", label: "Rear Leather Seats" },
       { url: "/images/cars/gla/gla-side-lagos.webp", label: "Lagos Street Side Profile" },
     ],
-    // Studio View render — the GLA's own dusk master plate. (As the hero
+    // Studio View render: the GLA's own dusk master plate. (As the hero
     // flagship it shows all three day/dusk/night plates + headlight optics.)
     heroRenderUrl: "/images/hero/gla-dusk-plate.jpg",
     personaEffect: "gla-rain",
@@ -106,11 +106,11 @@ export const SEED_VEHICLES: VehicleRecord[] = [
   {
     // Real unit from Modfem's WhatsApp status. basePriceCAD below is
     // back-solved through calculateLandedCost() (RoRo, Tin Can Island, the
-    // default FX rate) to reproduce his flyer's landed price of ~₦11.5M —
+    // default FX rate) to reproduce his flyer's landed price of ~₦11.5M:
     // the landed figure itself is still derived at render time, never
     // hand-entered, per the pricing-module rule in CLAUDE.md.
     id: "kia-sportage-2013-upgraded",
-    vin: "KNDPB3AC4D7123456", // TODO(UNCLE-VERIFY): Placeholder VIN — confirm real VIN
+    vin: "KNDPB3AC4D7123456", // TODO(UNCLE-VERIFY): Placeholder VIN; confirm real VIN
     name: "2013 Kia Sportage (Upgraded)",
     year: 2013,
     make: "Kia",
@@ -137,7 +137,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     thumbnailUrl: "/images/cars/kia-sportage-front.webp",
   },
   {
-    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail — low
+    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail, low
     // resolution. All specs below are placeholder estimates.
     id: "toyota-camry-se",
     vin: "4T1BF1FK0HU123456",
@@ -167,7 +167,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     thumbnailUrl: "/images/cars/toyota-camry.webp",
   },
   {
-    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail — low
+    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail, low
     // resolution. All specs below are placeholder estimates.
     id: "lexus-rx-350",
     vin: "2T2BZMCA0JC123456",
@@ -197,7 +197,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     thumbnailUrl: "/images/cars/lexus-rx.webp",
   },
   {
-    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail — low
+    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail, low
     // resolution. All specs below are placeholder estimates.
     id: "toyota-venza",
     vin: "4T3BA3BB0EU123456",
@@ -228,7 +228,7 @@ export const SEED_VEHICLES: VehicleRecord[] = [
     thumbnailUrl: "/images/cars/toyota-venza.webp",
   },
   {
-    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail — low
+    // TODO(UNCLE-VERIFY): Cropped from the 6-car grid flyer thumbnail, low
     // resolution. Flyer only labels this "Black Acura MDX/RDX"; exact model
     // and all specs below are placeholder estimates.
     id: "acura-mdx",
@@ -358,7 +358,7 @@ export const SEED_TRACKING_LOGS: TrackingLog[] = [
     milestone: "READY_FOR_DELIVERY",
     title: "Cleared & Ready for Lagos Handover",
     location: "Lagos, Nigeria",
-    description: "Cleared by NCS — available for buyer pickup in Lagos.",
+    description: "Cleared by NCS and available for buyer pickup in Lagos.",
     timestamp: "2026-11-02T12:00:00Z",
     completed: true,
   },
@@ -449,7 +449,7 @@ export const SEED_SOURCING_REQUESTS: SourcingRequest[] = [
       destinationPort: "Tin Can Island",
       exchangeRateUsed: 1180,
     },
-    dealerNotes: "Buyer based in Victoria Island — flexible on exact trim if spec and mileage match.",
+    dealerNotes: "Buyer based in Victoria Island; flexible on exact trim if spec and mileage match.",
   },
   {
     id: "SR-2026-4M8T",
@@ -475,7 +475,7 @@ export const SEED_SOURCING_REQUESTS: SourcingRequest[] = [
       destinationPort: "Apapa",
       exchangeRateUsed: 1180,
     },
-    dealerNotes: "Buyer based in Abuja — two auction leads identified at ADESA Montreal, pending condition report.",
+    dealerNotes: "Buyer based in Abuja. Two auction leads identified at ADESA Montreal, pending condition report.",
   },
 ];
 
@@ -498,9 +498,9 @@ export function cloneSeed(): StoreState {
 /** Studio View render paths seed vehicles used to point at before their
  * persona renders shipped. None of these files exist; a persisted record
  * (browser cache, JSON store, DB row) still carrying one would 404 and drop
- * Studio View to the fallback card — or, for a file replaced in place,
+ * Studio View to the fallback card or, for a file replaced in place,
  * keep showing the OLD image from the image optimizer / CDN / browser caches,
- * which key on the URL. So: never overwrite a render under the same name —
+ * which key on the URL. So never overwrite a render under the same name;
  * ship it under a new filename and add the old path here. */
 const RETIRED_HERO_RENDER_PATHS = new Set([
   "/images/hero/kia-sportage.webp",
@@ -549,6 +549,30 @@ export function healSeedVehicleMedia(vehicle: VehicleRecord): VehicleRecord {
 }
 
 /** healSeedVehicleMedia over a whole state; same object when unchanged. */
+/** Copy that earlier seeds wrote into persisted stores (DB rows, JSON
+ * files, browser caches) before the house style dropped em dashes. Each entry
+ * is the exact old seed/default string mapped to its current replacement, so
+ * text an admin typed is never touched. The dash is built from its code
+ * point because no source file carries the literal character any more. */
+const LEGACY_DASH = ` ${String.fromCodePoint(0x2014)} `;
+const LEGACY_COPY = new Map<string, string>([
+  [`Loaded on Vessel${LEGACY_DASH}Trans-Atlantic Transit`, "Loaded on Vessel: Trans-Atlantic Transit"],
+  [`Cleared by customs${LEGACY_DASH}ready for buyer handover in Lagos.`, "Cleared by customs and ready for buyer handover in Lagos."],
+  [`Cleared by NCS${LEGACY_DASH}available for buyer pickup in Lagos.`, "Cleared by NCS and available for buyer pickup in Lagos."],
+  [
+    `Buyer based in Victoria Island${LEGACY_DASH}flexible on exact trim if spec and mileage match.`,
+    "Buyer based in Victoria Island; flexible on exact trim if spec and mileage match.",
+  ],
+  [
+    `Buyer based in Abuja${LEGACY_DASH}two auction leads identified at ADESA Montreal, pending condition report.`,
+    "Buyer based in Abuja. Two auction leads identified at ADESA Montreal, pending condition report.",
+  ],
+]);
+
+function healCopy<T extends string | undefined>(text: T): T {
+  return (text !== undefined ? (LEGACY_COPY.get(text) ?? text) : text) as T;
+}
+
 export function healStateMedia(state: StoreState): StoreState {
   let changed = false;
   const vehicles = state.vehicles.map((v) => {
@@ -556,5 +580,18 @@ export function healStateMedia(state: StoreState): StoreState {
     if (healed !== v) changed = true;
     return healed;
   });
-  return changed ? { ...state, vehicles } : state;
+  const trackingLogs = state.trackingLogs.map((log) => {
+    const title = healCopy(log.title);
+    const description = healCopy(log.description);
+    if (title === log.title && description === log.description) return log;
+    changed = true;
+    return { ...log, title, description };
+  });
+  const sourcingRequests = state.sourcingRequests.map((request) => {
+    const dealerNotes = healCopy(request.dealerNotes);
+    if (dealerNotes === request.dealerNotes) return request;
+    changed = true;
+    return { ...request, dealerNotes };
+  });
+  return changed ? { ...state, vehicles, trackingLogs, sourcingRequests } : state;
 }

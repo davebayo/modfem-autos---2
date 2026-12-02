@@ -6,7 +6,7 @@ import { ModfemLogoMark } from "@/components/ui/ModfemLogoMark";
 
 interface BottomFooterProps {
   onOpenMenu: () => void;
-  /** Only passed on the homepage — re-triggers the full-screen ignition
+  /** Only passed on the homepage: re-triggers the full-screen ignition
    * preloader sequence even if this session has already seen it once. */
   onReplayIgnition?: () => void;
 }
@@ -17,7 +17,7 @@ export function BottomFooter({ onOpenMenu, onReplayIgnition }: BottomFooterProps
       <div className="flex min-w-0 items-center gap-3">
         <Link
           href="/"
-          aria-label="Modfem Autos — Home"
+          aria-label="Modfem Autos home"
           className="flex shrink-0 items-center gap-1.5 rounded-full transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0A0B0E]"
         >
           <ModfemLogoMark className="h-3.5 w-auto text-white" />
@@ -27,7 +27,7 @@ export function BottomFooter({ onOpenMenu, onReplayIgnition }: BottomFooterProps
         </Link>
         <p className="min-w-0 truncate text-xs text-zinc-400">
           &copy; 2026 Modfem Autos. Vehicles independently inspected prior to
-          export &mdash; landed cost is an estimate pending final agent
+          export. Landed cost is an estimate pending final agent
           clearance.
         </p>
       </div>

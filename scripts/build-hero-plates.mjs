@@ -1,4 +1,4 @@
-// Surgical Step 9 (v2) — Stage 1: ingest the 3 pixel-registered master hero
+// Surgical Step 9 (v2): Stage 1: ingest the 3 pixel-registered master hero
 // plates (day / dusk / night) and emit near-lossless webp derivatives for
 // DistressHero's crossfade stack.
 import sharp from "sharp";
@@ -23,7 +23,7 @@ for (const plate of PLATES) {
     .webp({ quality: 96, smartSubsample: true })
     .toFile(outPath);
   const meta = await sharp(outPath).metadata();
-  console.log(`✓ ${plate.out} — ${plate.label} (${meta.width}x${meta.height})`);
+  console.log(`✓ ${plate.out}: ${plate.label} (${meta.width}x${meta.height})`);
 }
 
 console.log("\nAll 3 master plates ingested at public/images/hero/.");

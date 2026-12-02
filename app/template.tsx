@@ -12,7 +12,7 @@ import { motion, MotionConfig } from "framer-motion";
  * reduced-motion visitor's first client render returned a different tree
  * than the SSR HTML (hydration mismatch). MotionConfig keeps the markup
  * identical on both sides and lets Framer drop the transform (y/scale) part
- * of the entrance for those users at runtime — leaving only a short
+ * of the entrance for those users at runtime: leaving only a short
  * opacity/blur fade, which involves no movement. It also applies to every
  * Framer animation inside the page. */
 export default function Template({ children }: { children: ReactNode }) {
@@ -26,13 +26,13 @@ export default function Template({ children }: { children: ReactNode }) {
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         onAnimationComplete={() => {
-          // transform/filter — even at their settled identity values — create
+          // transform/filter, even at their settled identity values, create
           // a new containing block for `position: fixed` descendants. This
           // version of framer-motion's types don't expose a `transitionEnd`
           // prop to snap them to their true CSS-initial value, so clear the
           // inline styles directly once the entrance animation finishes.
-          // (The two modals that actually render `position: fixed` content —
-          // LagosInspectionModal, LandedCostDrawer — are also portaled to
+          // (The two modals that actually render `position: fixed` content,
+          // LagosInspectionModal and LandedCostDrawer, are also portaled to
           // `document.body` as a structural fix that doesn't depend on this
           // timing at all; this is a secondary safeguard for anything else.)
           const node = nodeRef.current;

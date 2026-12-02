@@ -29,7 +29,7 @@ export function NavigationDrawer({ isOpen, onClose }: NavigationDrawerProps) {
 
   // Portaled to <body>: app/template.tsx wraps every route in a motion.div
   // whose filter/transform creates a containing block for `position: fixed`
-  // descendants — rendered inside it, this drawer would scroll away with the
+  // descendants: rendered inside it, this drawer would scroll away with the
   // page once useBodyScrollLock shifts <body> to the saved scroll offset.
   if (!mounted) return null;
 
@@ -60,7 +60,7 @@ export function NavigationDrawer({ isOpen, onClose }: NavigationDrawerProps) {
                 <Link
                   href="/"
                   onClick={onClose}
-                  aria-label="Modfem Autos — Home"
+                  aria-label="Modfem Autos home"
                   className="flex min-h-[44px] items-center gap-2 rounded-full transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0A0B0E]"
                 >
                   <ModfemLogoMark className="h-4 w-auto" />
@@ -103,7 +103,7 @@ export function NavigationDrawer({ isOpen, onClose }: NavigationDrawerProps) {
             </div>
 
             <div className="border-t border-white/10 px-6 py-5 text-[10px] uppercase tracking-widest text-zinc-500">
-              Canada &mdash; Lagos Import Desk
+              Canada&ndash;Lagos Import Desk
             </div>
           </motion.div>
         </>

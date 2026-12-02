@@ -12,7 +12,7 @@ export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 // iOS applies its own corner rounding/mask to home-screen icons, so this is
-// a plain full-bleed obsidian square — no rounded corners or border here,
+// a plain full-bleed obsidian square: no rounded corners or border here,
 // which would fight the system mask.
 export default function AppleIcon() {
   return new ImageResponse(

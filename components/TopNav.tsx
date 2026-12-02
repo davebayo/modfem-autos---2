@@ -25,7 +25,7 @@ const NAV_LINKS = [
 ];
 
 export function TopNav({
-  announcement = "Based in Vaughan, Ontario — Direct Vehicle Sourcing & Shipping to Lagos",
+  announcement = "Based in Vaughan, Ontario · Direct Vehicle Sourcing & Shipping to Lagos",
   onOpenMenu,
   className = "",
 }: TopNavProps) {
@@ -49,7 +49,7 @@ export function TopNav({
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
-            aria-label="Modfem Autos — Home"
+            aria-label="Modfem Autos home"
             className="flex shrink-0 items-center gap-2 rounded-full transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0A0B0E]"
           >
             <ModfemLogoMark className="h-4 w-auto text-white" />

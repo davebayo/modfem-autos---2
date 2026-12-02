@@ -74,7 +74,7 @@ function FeaturedVehicleCard({
   const tiltRef = useRef<HTMLDivElement>(null);
   const tilt = useTilt(tiltRef, 4);
 
-  // Real angle photos to switch between — the inspection gallery when one
+  // Real angle photos to switch between: the inspection gallery when one
   // exists (e.g. the GLA250's 6 Lagos photos), else distinct front/rear
   // shots. Vehicles with only a single photo get no switcher at all.
   const angles = useMemo(() => {
@@ -99,8 +99,8 @@ function FeaturedVehicleCard({
   const isDistress = vehicle.status === "DELIVERED" && vehicle.isDistressSale;
   const ledColor = isDistress ? "bg-red-500" : "bg-amber-500";
   const statusLine = isDistress
-    ? "ON GROUND IN LAGOS — DISTRESS SALE"
-    : `SOURCED IN ONTARIO — ${formatVehicleStatus(vehicle.status).toUpperCase()}`;
+    ? "ON GROUND IN LAGOS · DISTRESS SALE"
+    : `SOURCED IN ONTARIO · ${formatVehicleStatus(vehicle.status).toUpperCase()}`;
 
   return (
     <motion.article
@@ -115,7 +115,7 @@ function FeaturedVehicleCard({
           <div className="relative aspect-[16/10] overflow-hidden">
             <Image
               src={activeImageUrl}
-              alt={`${vehicle.name} — ${angles[activeAngle]?.label ?? "front view"}`}
+              alt={`${vehicle.name}, ${angles[activeAngle]?.label ?? "front view"}`}
               fill
               sizes="(min-width: 1024px) 60vw, 100vw"
               className="object-cover"
@@ -311,7 +311,7 @@ export default function InventoryPage() {
   return (
     <div className="min-h-screen bg-[#0A0B0E] text-white">
       <TopNav
-        announcement="4-Column Inventory Catalog — Live Landed Cost Across the Fleet"
+        announcement="4-Column Inventory Catalog · Live Landed Cost Across the Fleet"
         onOpenMenu={() => setMenuOpen(true)}
       />
 
@@ -415,7 +415,7 @@ export default function InventoryPage() {
         </div>
       </div>
 
-      {/* PRIMARY UNITS — full-resolution featured vehicles */}
+      {/* PRIMARY UNITS: full-resolution featured vehicles */}
       <div className="mx-auto flex max-w-[1600px] flex-col gap-10 px-4 pb-14 sm:px-6 lg:px-10">
         {featured.map((vehicle) => (
           <div key={vehicle.id}>
@@ -443,7 +443,7 @@ export default function InventoryPage() {
         )}
       </div>
 
-      {/* ARCHIVE / RESOLUTION GUARD — low-res flyer-cutout units */}
+      {/* ARCHIVE / RESOLUTION GUARD: low-res flyer-cutout units */}
       {archive.length > 0 && (
         <div className="mx-auto max-w-[1600px] px-4 pb-20 sm:px-6 lg:px-10">
           <div className="border-t border-white/10 pt-8">

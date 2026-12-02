@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
  *
  * That hook reads the media query synchronously, so on a reduced-motion
  * visitor's first client render it returns `true` while the server (which
- * can't know) rendered the `false`/null branch — any component branching on
+ * can't know) rendered the `false`/null branch: any component branching on
  * it in render (different styles, a different tree) then mismatches the SSR
  * HTML. useSyncExternalStore uses the server snapshot (`false`) during
  * hydration and re-renders with the real value immediately after; on

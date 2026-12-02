@@ -11,7 +11,7 @@ import {
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt =
-  "Modfem Autos — Direct Canadian & UK Car Sourcing, Inspection & Export";
+  "Modfem Autos · Direct Canadian & UK Car Sourcing, Inspection & Export";
 
 export default function OpengraphImage() {
   return new ImageResponse(

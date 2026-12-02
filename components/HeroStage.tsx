@@ -81,12 +81,12 @@ function DarkStageCard({ vehicle, showCopy = true }: { vehicle: Vehicle; showCop
 
 /**
  * Default "Studio View" for every non-GLA vehicle (the GLA keeps its
- * day/dusk/night master plates). Studio View never shows raw lot photos —
+ * day/dusk/night master plates). Studio View never shows raw lot photos:
  * those are reserved for "Actual Photos":
  *  - `heroRenderUrl` (a dedicated persona render under /images/hero/ or an
  *    https URL) full-bleed, object-cover, labelled "Studio render", with the
  *    vehicle's `personaEffect` atmosphere (<VehicleStageArt>) over it;
- *  - otherwise — or while/if that file fails to load — the photo-free
+ *  - otherwise, or while/if that file fails to load, the photo-free
  *    <DarkStageCard>. The card is always the base layer and the render fades
  *    in only on a successful load, so a not-yet-delivered render file never
  *    shows a broken image; dropping the file at its path makes it appear.
@@ -106,7 +106,7 @@ export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; prior
         aria-hidden={renderState === "loaded"}
         className={`absolute inset-0 ${renderState === "loaded" ? "invisible [transition:visibility_0s_500ms]" : ""}`}
       >
-        {/* While a render is still loading, show the empty dark stage only —
+        {/* While a render is still loading, show the empty dark stage only:
             "render in production" is reserved for a vehicle that has no
             render (or whose file failed), not one that's on its way. */}
         <DarkStageCard vehicle={vehicle} showCopy={!renderUrl || renderState === "failed"} />
@@ -128,7 +128,7 @@ export function HeroStudioStage({ vehicle, priority }: { vehicle: Vehicle; prior
           <div className="absolute inset-0 lg:left-[30%]">
             <Image
               src={renderUrl}
-              alt={`${label} — studio render`}
+              alt={`${label}, studio render`}
               fill
               priority={priority}
               sizes="(min-width: 1024px) 70vw, 100vw"
@@ -176,7 +176,7 @@ export function HeroPhotosStage({ vehicle, index }: { vehicle: Vehicle; index: n
           <Image
             key={current}
             src={current}
-            alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} — photo ${safeIndex + 1} of ${count}`}
+            alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}, photo ${safeIndex + 1} of ${count}`}
             fill
             sizes="(min-width: 1024px) 60vw, 90vw"
             unoptimized={isRemote(current)}

@@ -6,9 +6,9 @@ export const config = {
 };
 
 // Runs before /admin's own page code, so an unauthenticated browser never
-// receives the console's HTML/JS at all — this is a real content boundary,
+// receives the console's HTML/JS at all: this is a real content boundary,
 // not just a client-side UI gate that happens to hide a button.
-// The login/logout routes must stay reachable without a session — they're
+// The login/logout routes must stay reachable without a session: they're
 // what ISSUES and CLEARS the cookie this middleware checks.
 const AUTH_ROUTE_EXCEPTIONS = ["/api/admin/login", "/api/admin/logout"];
 

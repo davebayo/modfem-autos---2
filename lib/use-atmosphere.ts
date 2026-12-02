@@ -22,8 +22,8 @@ export function getHeroPlate(preset: AtmospherePreset): HeroPlate {
 
 const REFRESH_MS = 60_000;
 
-/** Lagos (WAT) is a fixed UTC+1 offset year-round — it never observes
- * daylight saving — so the schedule is plain arithmetic on the UTC clock
+/** Lagos (WAT) is a fixed UTC+1 offset year-round (it never observes
+ * daylight saving), so the schedule is plain arithmetic on the UTC clock
  * rather than an Intl/timezone-database lookup. */
 function resolvePresetFromLagosTime(date: Date): AtmospherePreset {
   const lagosMinutes = ((date.getUTCHours() + 1) * 60 + date.getUTCMinutes()) % (24 * 60);
@@ -36,7 +36,7 @@ export interface AtmosphereState {
   preset: AtmospherePreset;
 }
 
-/** Fully automatic hero lighting state, driven by real Lagos time — no
+/** Fully automatic hero lighting state, driven by real Lagos time: no
  * manual override, no user interaction. Starts at a fixed default so
  * server-rendered and first-paint client markup always agree (the clock
  * read happens only inside the effect, never during render), then

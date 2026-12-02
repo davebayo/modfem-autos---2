@@ -14,7 +14,7 @@ interface FetchedFxState {
 }
 
 export interface ExchangeRate {
-  /** The effective rate to use for pricing — the manual override when set, otherwise the fetched rate. */
+  /** The effective rate to use for pricing: the manual override when set, otherwise the fetched rate. */
   rate: number;
   /** The rate last fetched from /api/fx, ignoring any manual override. */
   baseRate: number;
@@ -27,7 +27,7 @@ export interface ExchangeRate {
 
 /**
  * Defaults to the static fallback rate on SSR and the first client render
- * (no hydration mismatch possible — nothing here reads window/network
+ * (no hydration mismatch possible: nothing here reads window/network
  * before mount), then fetches /api/fx once mounted. A manual override lets
  * the UI stress-test a custom parallel-market rate without touching the
  * live fetched value underneath.

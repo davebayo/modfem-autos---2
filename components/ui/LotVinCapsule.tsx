@@ -2,7 +2,7 @@ interface LotVinCapsuleProps {
   lot: string;
 }
 
-/** VIN barcode & laser-tick glyph — 3 micro-bars bisected by an emerald
+/** VIN barcode & laser-tick glyph: 3 micro-bars bisected by an emerald
  * scan line, replacing a raw "//" next to "VIN". */
 function VinBarcodeIcon() {
   return (
@@ -15,7 +15,7 @@ function VinBarcodeIcon() {
   );
 }
 
-/** Machined lot-index & VIN-verification capsule — replaces the old
+/** Machined lot-index & VIN-verification capsule: replaces the old
  * "LOT // {lot} · VIN // VERIFIED" raw-slash string with a recessed lot
  * pill and a VIN-barcode icon chamber. */
 export function LotVinCapsule({ lot }: LotVinCapsuleProps) {

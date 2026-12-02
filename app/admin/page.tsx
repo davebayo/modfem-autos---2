@@ -4,7 +4,7 @@ import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin-auth"
 import { AdminConsole } from "./AdminConsole";
 
 // middleware.ts already rewrites any unauthenticated request for this route
-// to /admin-login before this ever runs — this check is defense-in-depth in
+// to /admin-login before this ever runs: this check is defense-in-depth in
 // case that matcher is ever changed, not the primary gate.
 export default async function AdminPage() {
   const cookieStore = await cookies();

@@ -2,7 +2,7 @@ import { Vehicle, VehicleStatus } from "./types";
 import { isAllowedMediaUrl } from "./store-shared";
 
 export const ANNOUNCEMENTS = [
-  "Based in Vaughan, Ontario — Direct Vehicle Sourcing & Shipping to Lagos",
+  "Based in Vaughan, Ontario · Direct Vehicle Sourcing & Shipping to Lagos",
   "Transparent Landed-Cost Breakdowns: Pre-Purchase Inspection, Shipping & Clearing",
 ];
 

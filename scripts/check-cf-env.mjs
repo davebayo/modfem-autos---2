@@ -3,7 +3,7 @@
 // OpenNext reads every Next.js .env* file at build time and compiles the
 // values into the deployed Worker bundle (@opennextjs/cloudflare's
 // compile-env-files.js). In production mode it then applies .env, .env.local,
-// .env.production and .env.production.local as runtime fallbacks — so a
+// .env.production and .env.production.local as runtime fallbacks: so a
 // server secret in one of those would ship in plaintext AND silently stand
 // in for a missing `wrangler secret`. A DATABASE_URL in any baked file is a
 // real credential sitting in the bundle even if never applied. Fail instead.
@@ -34,7 +34,7 @@ const problems = [
 if (problems.length > 0) {
   console.error(
     [
-      "build:cf refused — these secrets would be compiled into the deployed Worker bundle:",
+      "build:cf refused: these secrets would be compiled into the deployed Worker bundle:",
       ...problems.map((p) => `  - ${p}`),
       "",
       "Fix:",

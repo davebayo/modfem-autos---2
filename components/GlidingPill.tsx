@@ -7,11 +7,11 @@ export const PILL_SPRING = { type: "spring", stiffness: 400, damping: 32, mass: 
 /** Visually matches the `.chip` Arena CSS class (globals.css), reimplemented
  * as plain Tailwind utilities for any chip that hosts a `GlidingPill`. Needed
  * because `.chip` is unlayered custom CSS while Tailwind's utilities live in
- * `@layer utilities` — per the CSS cascade-layers spec, unlayered rules always
+ * `@layer utilities`: per the CSS cascade-layers spec, unlayered rules always
  * win over layered ones regardless of source order or specificity, so a
  * Tailwind class on an element still carrying `.chip` could never override
  * `.chip`'s own `color`/`background` for the active state. */
-/** Deliberately carries no text/border color — callers append exactly one of
+/** Deliberately carries no text/border color: callers append exactly one of
  * `CHIP_INACTIVE`/`CHIP_ACTIVE` (never both) so there's only ever a single
  * `text-*`/`border-*` utility on the element. Two Tailwind color utilities
  * targeting the same property on one element don't have a reliably-ordered
@@ -26,7 +26,7 @@ export const CHIP_ACTIVE = "border-transparent font-bold text-[#050608]";
 interface GlidingPillProps {
   /** Shared across every sibling option in one control so Framer Motion
    * glides this span between positions instead of each option drawing its
-   * own static background. Must be unique per control instance — reusing
+   * own static background. Must be unique per control instance: reusing
    * the same id across two controls mounted at once makes the pill jump
    * between unrelated groups. */
   layoutId: string;
@@ -37,7 +37,7 @@ interface GlidingPillProps {
  * control, chip row, or mode toggle. `z-0` (not a negative z-index) so it
  * reliably paints above the host button's own static background without
  * risking a negative z-index "escaping" past an ancestor that doesn't
- * establish its own stacking context — pair with `relative z-10` on the
+ * establish its own stacking context: pair with `relative z-10` on the
  * label text. */
 export function GlidingPill({ layoutId, className }: GlidingPillProps) {
   const reducedMotion = useReducedMotion();

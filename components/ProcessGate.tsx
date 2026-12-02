@@ -18,7 +18,7 @@ const GATES: Gate[] = [
     n: "01",
     name: "SPEC",
     where:
-      "We lock the exact spec, budget ceiling and port of arrival in Vaughan, Ontario — then quote the landed number in ₦ before you move a kobo.",
+      "We lock the exact spec, budget ceiling and port of arrival in Vaughan, Ontario, then quote the landed number in ₦ before you move a kobo.",
     pay: "Nothing. Zero commitment at this stage.",
     proof: "Written spec sheet + indicative landed-cost line items on WhatsApp.",
   },
@@ -59,7 +59,7 @@ const GATES: Gate[] = [
 const GATE_SEQUENCE_WORDS = ["Spec", "Inspect", "Acquire", "Ship", "Deliver"];
 
 /** The 5-stage gear-shift process gate, ported verbatim from
- * reference-arena.html's `.gear` track + `.stage-cell`-style readout —
+ * reference-arena.html's `.gear` track + `.stage-cell`-style readout:
  * hover or tap a gate stage to light its telemetry readout. */
 export function ProcessGate() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -103,7 +103,7 @@ export function ProcessGate() {
                     >
                       {/* The `.gear.active` CSS modifier (globals.css) still
                           drives the instant background wash and the dot/gnum/
-                          gname descendant-selector color changes — this pill
+                          gname descendant-selector color changes: this pill
                           only adds the animated glow ring gliding between
                           cells, layered separately so it never doubles up
                           with `.active`'s own flat background fill. */}

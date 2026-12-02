@@ -12,7 +12,7 @@ export const STANDARD_DWELL_MS = 4_500;
  * The hero's default "Studio View" per vehicle:
  * - "plates": the GLA's three pixel-registered day/dusk/night master plates
  *   (with the calibrated headlight optics),
- * - "studio": HeroStudioStage — the vehicle's heroRenderUrl if set, else its
+ * - "studio": HeroStudioStage, showing the vehicle's heroRenderUrl if set, else its
  *   full-res photo full-bleed, else its low-res capture framed over a
  *   blurred full-bleed backdrop (never stretched).
  * Every vehicle also has an "Actual Photos" view (real lot photos).
@@ -117,7 +117,7 @@ export function getHeroSlideCopy(slide: HeroSlide, fxRate: number): HeroSlideCop
     statusChip: status,
     statusTone: "neutral",
     locationChip: shortLocation(vehicle.location),
-    description: `${vehicle.specs.engine}, ${vehicle.specs.drivetrain}, ${vehicle.specs.mileageKm.toLocaleString("en-CA")} km. Sourced in ${vehicle.location} — ${estimate ? "indicative" : "itemised"} landed cost to Tin Can Island, Lagos.`,
+    description: `${vehicle.specs.engine}, ${vehicle.specs.drivetrain}, ${vehicle.specs.mileageKm.toLocaleString("en-CA")} km. Sourced in ${vehicle.location}. ${estimate ? "Indicative" : "Itemised"} landed cost to Tin Can Island, Lagos.`,
     verifiedTitle: estimate ? "Indicative Estimate" : "VIN on File",
     verifiedTag: estimate ? "[VERIFY]" : `[…${vehicle.vin.slice(-6)}]`,
     locationLabel: shortLocation(vehicle.location),

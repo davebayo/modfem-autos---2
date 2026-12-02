@@ -138,11 +138,11 @@ export function DocumentPreviewModal({
                     />
                     <DocRow
                       label="Destination Port"
-                      value={shipment?.arrivalPort ?? "—"}
+                      value={shipment?.arrivalPort ?? "Pending"}
                     />
                     <DocRow
                       label="Shipping Mode"
-                      value={shipment?.shippingMethod ?? "—"}
+                      value={shipment?.shippingMethod ?? "Pending"}
                     />
                   </tbody>
                 </table>

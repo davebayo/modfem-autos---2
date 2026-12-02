@@ -14,7 +14,7 @@ import { EditorialDealerSignoff } from "@/components/EditorialDealerSignoff";
 
 export default function Home() {
   // The whole live inventory feeds the hero's weighted showcase (flagship
-  // GLA first with ~2.4x dwell — see lib/hero-queue.ts).
+  // GLA first with ~2.4x dwell: see lib/hero-queue.ts).
   const allVehicles = useVehicles();
 
   const [ignitionComplete, setIgnitionComplete] = useState(false);

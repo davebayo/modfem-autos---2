@@ -22,12 +22,12 @@ import { applyStoreAction, StoreAction } from "./store-shared";
 /**
  * Dual-driver persistence: if DATABASE_URL is configured, every read/write
  * goes through Prisma against Postgres. If it isn't, we fall back to the
- * zero-config, file-locked data/db.json engine — so `npm run dev`, CI, and
+ * zero-config, file-locked data/db.json engine: so `npm run dev`, CI, and
  * Playwright all keep working with no external dependency.
  *
  * Both drivers are deliberately "read the full relational state as a
  * StoreState, run it through the SAME pure applyStoreAction reducer used by
- * the client and the file store, then persist the full result back" — this
+ * the client and the file store, then persist the full result back": this
  * keeps lib/store-shared.ts as the single source of truth for business
  * logic (never re-implemented per-driver) at the cost of rewriting the
  * whole dataset on every mutation. That's the right tradeoff at this app's
@@ -37,7 +37,7 @@ import { applyStoreAction, StoreAction } from "./store-shared";
  *
  * Known limitation: withLock() below only serializes reads/writes within
  * this one server process. Each mutation's read-modify-write ($transaction-
- * wrapped, so it's atomic — never a half-written row) is NOT isolated from a
+ * wrapped, so it's atomic: never a half-written row) is NOT isolated from a
  * concurrent mutation on a DIFFERENT process/instance (e.g. two simultaneous
  * serverless invocations), so two truly concurrent requests across instances
  * can still race: both read the same prior state, both compute their own
@@ -59,7 +59,7 @@ export function isDatabaseConfigured(): boolean {
 // Under Node the client is stashed on globalThis, not a module-level
 // variable: Next.js dev hot-reload re-evaluates this module on nearly every
 // save, which would otherwise construct a brand new PrismaClient (and its
-// own connection pool) each time without closing the last one — a classic
+// own connection pool) each time without closing the last one: a classic
 // Prisma+Next.js connection-exhaustion bug. globalThis survives module
 // re-evaluation, so dev keeps reusing one client/pool across reloads.
 declare global {
@@ -221,7 +221,7 @@ async function readStateFromDatabase(prisma: PrismaClient): Promise<StoreState> 
 
 /** Exported directly for prisma/seed.ts, which wants to write the canonical
  * SEED_STATE straight to Postgres without going through the read-modify-
- * write action pipeline (there's nothing to "modify" — a seed replaces
+ * write action pipeline (there's nothing to "modify": a seed replaces
  * everything). */
 export async function writeStateToDatabase(state: StoreState): Promise<void> {
   await withPrisma((prisma) => writeStateWithClient(prisma, state));
@@ -337,7 +337,7 @@ async function writeStateWithClient(prisma: PrismaClient, state: StoreState): Pr
 // JSON file driver (zero-config fallback)
 //
 // On Vercel (and any other read-only-root serverless host), the project
-// directory is mounted read-only (EROFS) — writes to ./data/db.json fail
+// directory is mounted read-only (EROFS): writes to ./data/db.json fail
 // every time. We prefer os.tmpdir() (the one writable path serverless
 // guarantees) whenever VERCEL=1, and we also fail over to it mid-flight if
 // a write anywhere else throws EROFS/EACCES/EPERM, so this degrades
@@ -387,7 +387,7 @@ function warnNoDurableStoreOnce(): void {
   globalThis.__modfemWarnedNoDurableStore = true;
   console.warn(
     "[modfem/db] DATABASE_URL is not set and this Cloudflare Worker has no persistent " +
-      "filesystem — store state lives only in this isolate's memory, resets on every cold " +
+      "filesystem. Store state lives only in this isolate's memory, resets on every cold " +
       "start, and isn't shared across isolates or regions. DATABASE_URL is required for " +
       "durable persistence on Cloudflare: npx wrangler secret put DATABASE_URL"
   );
@@ -398,7 +398,7 @@ async function writeStateToJsonFileAt(
   state: StoreState
 ): Promise<void> {
   // dbPath is resolved at runtime (project dir vs. os.tmpdir(), decided by
-  // live fs probing above) — these calls can't be statically scoped to a
+  // live fs probing above): these calls can't be statically scoped to a
   // literal subfolder, which would otherwise make Turbopack trace and bundle
   // the entire project as server output. turbopackIgnore opts out of that
   // tracing for what is, at runtime, a plain Node fs call.
@@ -411,7 +411,7 @@ async function writeStateToJsonFileAt(
 }
 
 async function writeStateToJsonFile(state: StoreState): Promise<void> {
-  // Keep the in-memory cache fresh first — even total filesystem failure
+  // Keep the in-memory cache fresh first: even total filesystem failure
   // still serves consistent state for the lifetime of this warm instance.
   globalThis.__modfemStore = state;
 
@@ -426,19 +426,19 @@ async function writeStateToJsonFile(state: StoreState): Promise<void> {
   } catch (err) {
     if (getActiveDbPath() === tmpDbPath() || !isFsAccessError(err)) {
       // Already on the writable fallback, or the failure wasn't a
-      // read-only/permission error worth failing over for — nothing more to
+      // read-only/permission error worth failing over for: nothing more to
       // try on disk; the in-memory cache above is the last resort.
       return;
     }
   }
 
-  // The project path proved unwritable (EROFS/EACCES/EPERM) — fail over to
+  // The project path proved unwritable (EROFS/EACCES/EPERM): fail over to
   // tmpdir for this and every future call in this process.
   activeDbPath = tmpDbPath();
   try {
     await writeStateToJsonFileAt(activeDbPath, state);
   } catch {
-    // tmpdir write failed too — in-memory cache above still has the state.
+    // tmpdir write failed too: in-memory cache above still has the state.
   }
 }
 
@@ -462,7 +462,7 @@ async function readStateFromJsonFile(): Promise<StoreState> {
       return readStateFromJsonFile();
     }
     // No file yet at this path (ENOENT, the normal first-run case) or it's
-    // unreadable for some other reason — seed fresh state and persist it
+    // unreadable for some other reason: seed fresh state and persist it
     // (writeStateToJsonFile never throws, so this is always safe).
     const seeded = cloneSeed();
     await writeStateToJsonFile(seeded);
@@ -471,7 +471,7 @@ async function readStateFromJsonFile(): Promise<StoreState> {
 }
 
 // ---------------------------------------------------------------------------
-// Public API — driver-agnostic, serialized against concurrent requests
+// Public API: driver-agnostic, serialized against concurrent requests
 // within this server process.
 // ---------------------------------------------------------------------------
 
@@ -480,7 +480,7 @@ let queue: Promise<unknown> = Promise.resolve();
 function withLock<T>(fn: () => Promise<T>): Promise<T> {
   // Not on Workers: a promise chain shared across requests lets one
   // cancelled/stalled request (whose I/O workerd tears down, so its promise
-  // never settles) wedge every later request in the isolate — workerd then
+  // never settles) wedge every later request in the isolate: workerd then
   // kills them as "code had hung". The lock never gave cross-isolate
   // guarantees anyway (see the header comment).
   if (isWorkerRuntime()) return fn();

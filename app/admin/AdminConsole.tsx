@@ -343,8 +343,8 @@ export function AdminConsole() {
     const buyer = getUserById(vehicle.ownerId);
     if (!buyer) return;
     const trackUrl = `${window.location.origin}/track?id=${vehicle.id}`;
-    const subject = `Modfem Autos Update — ${vehicle.name} (${eventLabel})`;
-    const emailBody = `Dear ${buyer.name},\n\n${detail}\n\nTrack your consignment: ${trackUrl}\n\n— Modfem Autos Import Desk`;
+    const subject = `Modfem Autos Update: ${vehicle.name} (${eventLabel})`;
+    const emailBody = `Dear ${buyer.name},\n\n${detail}\n\nTrack your consignment: ${trackUrl}\n\nModfem Autos Import Desk`;
     const whatsappMessage = `Modfem Autos Update: ${vehicle.name}\n${detail}\nTrack: ${trackUrl}`;
     setNotifications((list) =>
       [
@@ -384,7 +384,7 @@ export function AdminConsole() {
     const dropped = photos.length - kept;
     setMediaForm(mediaFormFromVehicle(updated));
     setMediaMessage(
-      `Hero media saved — ${updated.heroRenderUrl ? "studio visual set" : "no studio visual"}, ${updated.personaEffect ?? "studio-rim"} atmosphere,${kept} photo${kept === 1 ? "" : "s"}${dropped > 0 ? ` (${dropped} invalid URL${dropped === 1 ? "" : "s"} dropped — use /images/... or https://)` : ""}.`
+      `Hero media saved: ${updated.heroRenderUrl ? "studio visual set" : "no studio visual"}, ${updated.personaEffect ?? "studio-rim"} atmosphere,${kept} photo${kept === 1 ? "" : "s"}${dropped > 0 ? ` (${dropped} invalid URL${dropped === 1 ? "" : "s"} dropped: use /images/... or https://)` : ""}.`
     );
   }
 
@@ -467,7 +467,7 @@ export function AdminConsole() {
     dispatchNotification(
       selectedVehicle,
       "Milestone Update",
-      `${milestoneTitle} — ${milestoneDescription}`
+      `${milestoneTitle}: ${milestoneDescription}`
     );
     if (milestoneForm.advanceStatus) {
       updateVehicleStatus(selectedVehicle.id, milestoneForm.advanceStatus);
@@ -502,10 +502,10 @@ export function AdminConsole() {
         drivetrain: data.drivetrain ?? f.drivetrain,
       }));
       setVinDecodeSuccess(
-        "VIN decoded — Year, Make, Model, Engine & Drivetrain populated."
+        "VIN decoded. Year, Make, Model, Engine & Drivetrain populated."
       );
     } catch {
-      setVinDecodeError("VIN decode failed — check your connection and try again.");
+      setVinDecodeError("VIN decode failed. Check your connection and try again.");
     } finally {
       setDecodingVin(false);
     }
@@ -540,10 +540,10 @@ export function AdminConsole() {
       location: vehicleForm.location || "Ontario, Canada",
       status: vehicleForm.status,
       specs: {
-        engine: vehicleForm.engine || "—",
+        engine: vehicleForm.engine || "N/A",
         mileageKm,
-        drivetrain: vehicleForm.drivetrain || "—",
-        exteriorColor: vehicleForm.exteriorColor || "—",
+        drivetrain: vehicleForm.drivetrain || "N/A",
+        exteriorColor: vehicleForm.exteriorColor || "N/A",
       },
       frontImageUrl: vehicleForm.imageUrl,
       rearImageUrl: vehicleForm.imageUrl,
@@ -560,7 +560,7 @@ export function AdminConsole() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
       <TopNav
-        announcement="Dealer Admin — Logistics, Milestones & Inventory Intake"
+        announcement="Dealer Admin: Logistics, Milestones & Inventory Intake"
         onOpenMenu={() => setMenuOpen(true)}
       />
 
@@ -776,7 +776,7 @@ export function AdminConsole() {
                   className="mt-8 grid grid-cols-1 gap-4 border-t border-white/10 pt-6"
                 >
                   <p className="text-[10px] uppercase tracking-widest text-zinc-500">
-                    Hero Media — Studio View &amp; Actual Photos
+                    Hero Media: Studio View &amp; Actual Photos
                   </p>
                   <FieldInput
                     label="Hero Render URL (blank = auto studio treatment of the photo)"
@@ -791,7 +791,7 @@ export function AdminConsole() {
                     options={[...PERSONA_EFFECTS]}
                   />
                   <FieldTextarea
-                    label="Actual Photo URLs — one per line (blank = gallery + front/rear images)"
+                    label="Actual Photo URLs, one per line (blank = gallery + front/rear images)"
                     value={mediaForm.photoUrls}
                     onChange={(v) => setMediaForm((f) => ({ ...f, photoUrls: v }))}
                   />
@@ -1040,7 +1040,7 @@ export function AdminConsole() {
             />
             <div className="sm:col-span-2">
               <FieldTextarea
-                label="Actual Photo URLs — one per line (hero “Actual Photos”)"
+                label="Actual Photo URLs, one per line (hero “Actual Photos”)"
                 value={vehicleForm.photoUrls}
                 placeholder={"/images/cars/your-car-front.webp\n/images/cars/your-car-side.webp"}
                 onChange={(v) => setVehicleForm((f) => ({ ...f, photoUrls: v }))}

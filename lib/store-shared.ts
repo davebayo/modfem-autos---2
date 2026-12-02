@@ -22,7 +22,7 @@ export interface StoreSnapshot {
   sourcingRequests: SourcingRequest[];
 }
 
-// What an unauthenticated GET /api/store sees — vehicles are never
+// What an unauthenticated GET /api/store sees: vehicles are never
 // PII-bearing so they pass through unchanged, but every buyer-submitted
 // record is stripped down to its non-identifying fields. The buyer's own
 // name/email/phone and any dealer notes are dropped entirely (not sent as
@@ -77,7 +77,7 @@ export function computeSnapshot(state: StoreState): StoreSnapshot {
  * the normalized shape the stores operate on internally. Every anonymous
  * caller gets the PII-redacted PublicStoreSnapshot shape (see
  * redactSnapshotForPublic above) rather than the full admin one, so this
- * accepts either and fills the dropped PII fields in with empty strings —
+ * accepts either and fills the dropped PII fields in with empty strings:
  * StoreState always keeps the full User/SourcingRequest shape internally,
  * it's just blank for fields this browser was never sent. */
 export function normalizeSnapshot(
@@ -157,7 +157,7 @@ export interface VehicleMediaUpdate {
   personaEffect?: PersonaEffect | null;
 }
 
-/** Media URLs accepted from the admin console: site paths or https only —
+/** Media URLs accepted from the admin console: site paths or https only,
  * never javascript:/data: URLs, and nothing next/image can't load (remote
  * https images are rendered unoptimized, so no remotePatterns entry needed). */
 export function isAllowedMediaUrl(url: string): boolean {
@@ -193,7 +193,7 @@ export interface ReservationResult {
 
 // ---------------------------------------------------------------------------
 // Pure state transitions. Every function here takes the current StoreState
-// and returns a BRAND NEW StoreState (never mutates in place) — this is what
+// and returns a BRAND NEW StoreState (never mutates in place): this is what
 // both the client's useSyncExternalStore-based cache and the server's
 // file-backed store rely on for correct change detection and persistence.
 // ---------------------------------------------------------------------------
@@ -484,7 +484,7 @@ export function applyUpdateSourcingRequestStatus(
 }
 
 // ---------------------------------------------------------------------------
-// Typed action dispatch — the single vocabulary both the client's optimistic
+// Typed action dispatch: the single vocabulary both the client's optimistic
 // mutations and POST /api/store speak, so server and client can never drift
 // on what a given action actually does.
 // ---------------------------------------------------------------------------
@@ -531,12 +531,12 @@ export type StoreAction =
   // Wholesale overwrite used only to push a client's full local state back
   // up when a cold-started, zero-DB server (e.g. a fresh Vercel lambda with
   // no DATABASE_URL) comes back with nothing but the pristine seed while the
-  // browser's localStorage already has real demo mutations — see
+  // browser's localStorage already has real demo mutations: see
   // syncWithServer() in lib/store.ts.
   | { action: "replaceState"; state: StoreState };
 
 /** Applies a typed action to a StoreState, returning the resulting state
- * unconditionally (no-op actions — a bad id, an unavailable vehicle — just
+ * unconditionally (no-op actions, a bad id, an unavailable vehicle, just
  * return the state unchanged rather than throwing). Used server-side; the
  * client applies the same underlying apply* functions directly so it can
  * also recover their richer per-call return values (the new Vehicle, the

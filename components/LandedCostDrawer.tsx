@@ -116,7 +116,7 @@ export function LandedCostDrawer({
   useBodyScrollLock(isOpen);
 
   // The Reserve button lives in the sticky footer, but the buyer form renders
-  // at the END of the scrollable body — on a phone that's below the fold, so
+  // at the END of the scrollable body: on a phone that's below the fold, so
   // the tap would appear to do nothing. Bring the form into view and focus
   // its first field as soon as that step opens.
   const buyerFormRef = useRef<HTMLFormElement>(null);
@@ -155,7 +155,7 @@ export function LandedCostDrawer({
     });
     if (!result) {
       setReserveError(
-        "This vehicle could not be reserved — it may no longer be available."
+        "This vehicle could not be reserved. It may no longer be available."
       );
       return;
     }
@@ -201,7 +201,7 @@ export function LandedCostDrawer({
   const whatsappUrl = confirmation
     ? getWhatsAppUrl(
         [
-          `Modfem Autos Reservation — ${confirmation.bookingReference}`,
+          `Modfem Autos Reservation: ${confirmation.bookingReference}`,
           `Vehicle: ${vehicle.name}`,
           `VIN: ${vehicle.vin}`,
           `Buyer: ${confirmation.buyer.name} (${confirmation.buyerPhone})`,
@@ -300,7 +300,7 @@ export function LandedCostDrawer({
                   </div>
 
                   <p className="mt-4 font-mono text-[10.5px] text-white/40 leading-relaxed print:mt-8">
-                    Estimate only &mdash; final clearing costs confirmed by a
+                    Estimate only. Final clearing costs confirmed by a
                     licensed Modfem Autos agent at Tin Can / Apapa.
                   </p>
                 </div>
@@ -469,7 +469,7 @@ export function LandedCostDrawer({
                       value={formatNGN(breakdown.basePriceNGN)}
                     />
                     <BreakdownRow
-                      label={`Ocean Freight — ${shippingMethod}`}
+                      label={`Ocean Freight (${shippingMethod})`}
                       caption={formatCAD(breakdown.freightCAD)}
                       value={formatNGN(breakdown.freightNGN)}
                     />
@@ -484,7 +484,7 @@ export function LandedCostDrawer({
                       value={formatNGN(breakdown.cifValueNGN)}
                     />
                     <BreakdownRow
-                      label={`Nigerian Customs Duty — ${breakdown.dutyRatePct}%`}
+                      label={`Nigerian Customs Duty (${breakdown.dutyRatePct}%)`}
                       caption={`${breakdown.ageTier} model${
                         breakdown.depreciationDiscountPct > 0
                           ? ` · ${breakdown.depreciationDiscountPct}% age depreciation on taxable base`
@@ -493,7 +493,7 @@ export function LandedCostDrawer({
                       value={formatNGN(breakdown.customsDutyNGN)}
                     />
                     <BreakdownRow
-                      label={`NAC Levy — ${breakdown.nacLevyRatePct}%`}
+                      label={`NAC Levy (${breakdown.nacLevyRatePct}%)`}
                       caption={`Taxable base ${formatNGN(breakdown.taxableCustomsBaseNGN)}`}
                       value={formatNGN(breakdown.nacLevyNGN)}
                     />
@@ -596,12 +596,12 @@ export function LandedCostDrawer({
                       This vehicle is currently{" "}
                       <strong className="text-white">
                         {formatVehicleStatus(vehicle.status)}
-                      </strong>{" "}
-                      &mdash; contact your Modfem Autos agent for status updates.
+                      </strong>
+                      . Contact your Modfem Autos agent for status updates.
                     </div>
                   )}
                   <p className="mt-3 font-mono text-[10px] uppercase tracking-wide text-white/40">
-                    Estimate only &mdash; final clearing costs confirmed by a
+                    Estimate only. Final clearing costs confirmed by a
                     licensed Modfem Autos agent at Tin Can / Apapa.
                   </p>
                 </div>

@@ -99,7 +99,7 @@ export function calculateLandedCost(
   // Itemized rows above are always the standard Canada-import formula, kept
   // fully transparent. For a locked Lagos distress sale, the TOTAL the buyer
   // actually pays is the flyer's quoted flat price, not whatever this
-  // formula would otherwise compute — the breakdown above stays visible for
+  // formula would otherwise compute: the breakdown above stays visible for
   // context, but never silently overrides the real asking price.
   const computedTotalNGN = dutyPaidValueNGN + statutoryTaxesNGN + portClearingNGN;
   const totalNGN =
@@ -182,7 +182,7 @@ export function arrivalPortToDestinationPort(
   return arrivalPort.startsWith("Apapa") ? "Apapa" : "Tin Can Island";
 }
 
-// Modeled as Modfem Autos' Canadian sourcing & auction-inspection margin —
+// Modeled as Modfem Autos' Canadian sourcing & auction-inspection margin:
 // kept off the top of the buyer's theoretical max bid as a safety buffer so
 // the recommended auction ceiling isn't a knife-edge number.
 const SOURCING_FEE_RATE = 0.03;
@@ -205,13 +205,13 @@ export interface MaxCanadianBidResult {
 /**
  * Reverses calculateLandedCost(): for a fixed year/shippingMethod/
  * destinationPort/exchangeRateCadToNgn, totalNGN is an exactly linear
- * (affine) function of basePriceCAD — every step from freight through VAT
+ * (affine) function of basePriceCAD: every step from freight through VAT
  * is either a fixed constant or a multiplication by a constant factor, so
  * totalNGN = m * basePriceCAD + b for some slope m and intercept b.
  *
  * Rather than re-deriving and hand-duplicating m and b from the formula
  * (and risking drift if calculateLandedCost ever changes), we measure them
- * directly by probing calculateLandedCost at two points — this keeps
+ * directly by probing calculateLandedCost at two points: this keeps
  * calculateLandedCost as the single source of truth for the pricing model
  * while still solving the inversion exactly (the probe is algebra, not an
  * approximation: two points exactly determine a line).

@@ -13,15 +13,15 @@ import {
 interface ModfemLogoMarkProps {
   className?: string;
   /** Self-draws all three strokes (pathLength 0 -> 1) instead of rendering
-   * static paths — used for the ignition preloader's crest reveal. Not part
+   * static paths: used for the ignition preloader's crest reveal. Not part
    * of the official geometry below; purely an optional render mode layered
    * on top of the exact, unmodified path data. */
   animate?: boolean;
 }
 
-/** Official "MA" monoline ribbon emblem — exact, pre-computed G1
+/** Official "MA" monoline ribbon emblem: exact, pre-computed G1
  * tangent-continuous cubic Bezier geometry (do not recalculate the
- * coordinates — see lib/brand-mark.ts, the single source of truth also used
+ * coordinates: see lib/brand-mark.ts, the single source of truth also used
  * by the generated icon/OG-image routes). Used across the brand's
  * touchpoints (hero medallion, TopNav, ignition preloader crest, footer). */
 export function ModfemLogoMark({ className = "w-8 h-auto", animate }: ModfemLogoMarkProps) {

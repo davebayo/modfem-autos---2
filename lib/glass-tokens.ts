@@ -1,5 +1,5 @@
 /**
- * Translucent Apple Glass Pill & Spatial Frosted UI — the site-wide design
+ * Translucent Apple Glass Pill & Spatial Frosted UI: the site-wide design
  * system (see CLAUDE.md / ARCHITECTURE-ESSENTIALS.md). Centralized here so
  * every pill/badge/card across the app shares the exact same tokens rather
  * than drifting copies of the same long className string.
@@ -27,7 +27,7 @@ export const GLASS_CARD_LIGHT =
   "rounded-3xl backdrop-blur-2xl bg-white/95 border border-zinc-950/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8),0_20px_50px_rgba(0,0,0,0.25)]";
 
 /** Darker, more opaque chrome for persistent navigation surfaces (TopNav's
- * floating header pill, NavigationDrawer's panel) — same glass language,
+ * floating header pill, NavigationDrawer's panel): same glass language,
  * tuned more opaque than GLASS_PILL/GLASS_CARD so nav furniture reads above
  * every hero/weather treatment behind it. Pair with `rounded-full` or
  * `rounded-3xl` depending on shape. */

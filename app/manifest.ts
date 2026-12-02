@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Modfem Autos",
     short_name: "Modfem",
     description:
-      "Direct Canadian & UK car sourcing, inspection, and export to Lagos, Nigeria — transparent landed cost, every time.",
+      "Direct Canadian & UK car sourcing, inspection, and export to Lagos, Nigeria. Transparent landed cost, every time.",
     start_url: "/",
     display: "standalone",
     background_color: "#0A0B0E",

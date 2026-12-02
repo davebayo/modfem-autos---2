@@ -55,7 +55,7 @@ export function IgnitionPreloader({ onComplete, replayKey }: IgnitionPreloaderPr
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Instantly unlocks the viewport — used by both the natural timeout and
+  // Instantly unlocks the viewport: used by both the natural timeout and
   // the Skip button, so skipping never re-triggers or waits on the sequence
   // it's meant to dismiss.
   const finishNow = useCallback(() => {
@@ -66,7 +66,7 @@ export function IgnitionPreloader({ onComplete, replayKey }: IgnitionPreloaderPr
     try {
       sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
-      // storage unavailable — fine, just won't persist across tabs
+      // storage unavailable: fine, just won't persist across tabs
     }
     setPlaying(false);
     onCompleteRef.current();
@@ -81,7 +81,7 @@ export function IgnitionPreloader({ onComplete, replayKey }: IgnitionPreloaderPr
 
     if (reducedMotion) {
       // No overlay ever mounts, so there's no artificial black-screen delay
-      // to eliminate — the viewport is free the instant this effect runs.
+      // to eliminate: the viewport is free the instant this effect runs.
       finishedRef.current = true;
       try {
         sessionStorage.setItem(SESSION_KEY, "1");
@@ -157,7 +157,7 @@ export function IgnitionPreloader({ onComplete, replayKey }: IgnitionPreloaderPr
             </div>
           </motion.div>
 
-          {/* Phase 3: vertical curtain split, 2.0s - 2.4s — the wheel lock
+          {/* Phase 3: vertical curtain split, 2.0s - 2.4s; the wheel lock
               (completes 1.95s) has already settled by the time this starts. */}
           <div className="absolute inset-0 flex">
             <motion.div

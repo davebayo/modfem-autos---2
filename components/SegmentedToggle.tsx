@@ -9,13 +9,13 @@ interface SegmentedToggleProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** Shared 2-up (or more) sliding-capsule segmented control — the RoRo/
+/** Shared 2-up (or more) sliding-capsule segmented control: the RoRo/
  * Container, Tin Can/Apapa, and Landed/Base toggles across the drawer,
  * inventory and request pages all render through this one component (it
  * replaces the three near-identical `ToggleGroup`/`HeaderToggle` copies
  * that used to live in each file) so the emerald pill glides via Framer
  * Motion rather than each option swapping a static background. `useId()`
- * scopes each mounted instance's `layoutId` to its own options only — two
+ * scopes each mounted instance's `layoutId` to its own options only: two
  * `SegmentedToggle`s on the same page never cross-animate into each other. */
 export function SegmentedToggle<T extends string>({ value, options, onChange }: SegmentedToggleProps<T>) {
   const pillId = useId();

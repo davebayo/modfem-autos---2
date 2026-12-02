@@ -37,7 +37,7 @@ const PILLARS: { title: string; description: string }[] = [
   },
 ];
 
-/** Full-width alabaster editorial spread — ported verbatim from
+/** Full-width alabaster editorial spread: ported verbatim from
  * reference-arena.html's `#operator` section (12-col grid, Instrument Serif
  * headline, 6-pillar accountability list, direct-contact dossier card).
  * Deliberately breaks from the dark cockpit palette used everywhere else:
@@ -47,12 +47,12 @@ export function EditorialDealerSignoff() {
     <section className="w-full bg-[#EAEAEA] text-[#111111]">
       <div className="relative mx-auto max-w-[1600px] px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* LEFT 7 — overhead studio visual */}
+          {/* LEFT 7: overhead studio visual */}
           <div className="relative h-full lg:col-span-7">
             <div className="relative aspect-[4/5] w-full h-full overflow-hidden bg-[#EAEAEA] lg:aspect-auto">
               <Image
                 src="/images/modfem-editorial-overhead.webp"
-                alt={`${SITE_CONFIG.operatorName} — Modfem & Co. overhead studio portrait`}
+                alt={`${SITE_CONFIG.operatorName}, Modfem & Co. overhead studio portrait`}
                 fill
                 sizes="(min-width: 1024px) 58vw, 100vw"
                 className="absolute inset-0 h-full w-full object-cover"
@@ -64,7 +64,7 @@ export function EditorialDealerSignoff() {
             </div>
           </div>
 
-          {/* RIGHT 5 — operator dossier */}
+          {/* RIGHT 5: operator dossier */}
           <div className="flex h-full flex-col justify-between lg:col-span-5">
             <div>
               <TelemetryEyebrow
@@ -75,12 +75,12 @@ export function EditorialDealerSignoff() {
 
               <h2 className="mt-3 font-serif text-2xl font-normal leading-[1.25] tracking-[-0.01em] text-[#111111] sm:text-3xl lg:text-[32px]">
                 &ldquo;Every vehicle on this platform passes through my own hands before
-                it reaches yours — sourced, inspected, and shipped personally, not
+                it reaches yours: sourced, inspected, and shipped personally, not
                 resold through a broker chain.&rdquo;
               </h2>
 
               <p className="mt-4 text-xs font-medium tracking-tight text-[#111111]/80 sm:text-sm">
-                Modupe, Founder &mdash; Modfem Autos Canada
+                Modupe, Founder &middot; Modfem Autos Canada
               </p>
 
               <div className="mt-8 border-t border-[#111111]/15">
